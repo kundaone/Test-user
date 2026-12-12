@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KundaOne - Customer App</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    :root { --primary: #0b2545; --primary-dark: #071930; --accent: #f97316; --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --success: #16a34a; --danger: #dc2626; --blue: #0284c7; --purple: #6d28d9; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 100px; }
+    header { background: linear-gradient(135deg, #0b2545 0%, #173b66 100%); color: white; padding: 11px 16px; position: sticky; top: 0; z-index: 120; box-shadow: 0 4px 14px rgba(11,37,69,0.25); }
+    .header-inner { max-width: 660px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo-box { width: 40px; height: 40px; background: #ffffff; border-radius: 11px; display: flex; align-items: center; justify-content: center; padding: 4px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+    .brand h1 { font-size: 1.22rem; font-weight: 900; letter-spacing: -0.3px; }
+    .brand h1 span { color: var(--accent); }
+    .brand small { font-size: 0.68rem; opacity: 0.92; display: block; margin-top: 1px; color: #fed7aa; }
+    .hdr-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .container { max-width: 660px; margin: 0 auto; padding: 14px; }
+    .card { background: var(--card); border-radius: 15px; padding: 14px; margin-bottom: 14px; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+
+    /* Auth Gate Screen */
+    .auth-gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: linear-gradient(160deg, #0b2545 0%, #173b66 55%, #f8fafc 55%); }
+    .auth-card { width: 100%; max-width: 460px; background: #ffffff; border-radius: 20px; padding: 20px; border: 1px solid #cbd5e1; box-shadow: 0 14px 34px rgba(11,37,69,0.22); }
+    .auth-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f1f5f9; padding: 4px; border-radius: 12px; margin: 12px 0; }
+    .auth-tab-btn { padding: 9px; border: none; border-radius: 9px; font-weight: 800; font-size: 0.84rem; cursor: pointer; background: transparent; color: var(--muted); }
+    .auth-tab-btn.active { background: var(--primary); color: #ffffff; }
+    .auth-msg { font-size: 0.8rem; font-weight: 700; margin-top: 8px; padding: 8px 10px; border-radius: 9px; display: none; }
+    .auth-msg.err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; display: block; }
+    .auth-msg.ok { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; display: block; }
+    .locked-chip { display: inline-flex; align-items: center; gap: 5px; background: #dcfce7; color: #166534; font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+
+    .ad-carousel { position: relative; border-radius: 16px; overflow: hidden; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(15,23,42,0.12); background: #0b2545; height: 156px; }
+    .ad-slides { display: flex; height: 100%; transition: transform 0.45s ease; }
+    .ad-slide { min-width: 100%; height: 100%; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #0b2545; }
+    .ad-slide img, .ad-slide video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ad-badge-corner { position: absolute; top: 8px; left: 8px; background: rgba(11,37,69,0.78); color: #fff; font-size: 0.62rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; letter-spacing: 0.4px; pointer-events: none; }
+    .ad-dots { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; z-index: 5; }
+    .ad-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.45); border: none; cursor: pointer; padding: 0; }
+    .ad-dot.active { width: 18px; border-radius: 8px; background: #ffffff; }
+
+    label { font-size: 0.78rem; font-weight: 700; color: var(--primary); display: block; margin-top: 8px; margin-bottom: 4px; }
+    label:first-child { margin-top: 0; }
+    select, input, textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.9rem; background: #fff; outline: none; }
+    input[readonly], textarea[readonly] { background: #f1f5f9; color: #334155; font-weight: 700; }
+    .cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .cat-btn { background: white; border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 4px; text-align: center; font-size: 0.7rem; font-weight: 700; cursor: pointer; position: relative; }
+    .cat-btn.active { border-color: var(--accent); background: #fff7ed; color: var(--primary); }
+    .cat-btn.soon { opacity: 0.72; }
+    .badge-soon { position: absolute; top: -6px; right: 4px; background: var(--accent); color: white; font-size: 0.54rem; font-weight: 800; padding: 2px 5px; border-radius: 6px; }
+    .cat-btn span.ico { font-size: 1.35rem; display: block; margin-bottom: 2px; }
+
+    .prod-card { background: white; border-radius: 15px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--border); display: flex; gap: 12px; align-items: flex-start; }
+    .prod-card.oos { opacity: 0.72; background: #fffafa; }
+    .prod-img-wrap { width: 82px; height: 82px; border-radius: 12px; overflow: hidden; background: #f1f5f9; border: 1px solid #e2e8f0; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+    .prod-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .prod-body { flex: 1; min-width: 0; }
+    .prod-body h3 { font-size: 0.98rem; font-weight: 800; }
+    .wt-pills { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .wt-pill { border: 1.5px solid var(--border); background: #fff; color: var(--text); padding: 5px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+    .wt-pill.active { border-color: var(--accent); background: #ffedd5; color: var(--primary); }
+    .cut-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-top: 8px; }
+    .cut-row.no-cut { grid-template-columns: 1fr; }
+    .kg-stepper { display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 9px; padding: 3px 6px; width: fit-content; }
+    .step-btn { width: 26px; height: 26px; border-radius: 7px; border: none; background: var(--primary); color: white; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
+    .step-val { font-size: 0.82rem; font-weight: 800; min-width: 56px; text-align: center; color: var(--primary); }
+    .price-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #e2e8f0; }
+    .price-now { font-size: 1.08rem; font-weight: 900; color: var(--primary); }
+    .btn { background: var(--primary); color: white; border: none; padding: 9px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.84rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-accent { background: var(--accent); }
+    .btn-success { background: var(--success); }
+    .btn-danger { background: var(--danger); }
+    .btn-blue { background: var(--blue); }
+    .btn-purple { background: var(--purple); }
+    .btn-sm { padding: 6px 10px; font-size: 0.76rem; }
+    .cart-float { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); width: 93%; max-width: 630px; background: #0b2545; color: white; padding: 13px 16px; border-radius: 15px; display: none; justify-content: space-between; align-items: center; z-index: 200; box-shadow: 0 10px 25px rgba(0,0,0,0.28); }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 300; align-items: flex-end; justify-content: center; }
+    .modal.open { display: flex; }
+    .modal-sheet { background: white; width: 100%; max-width: 660px; border-radius: 22px 22px 0 0; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .bill-table { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 10px 0; font-size: 0.88rem; }
+    .bill-line { display: flex; justify-content: space-between; margin: 5px 0; }
+    .bill-total { display: flex; justify-content: space-between; border-top: 1.5px solid #cbd5e1; padding-top: 8px; margin-top: 8px; font-size: 1.08rem; font-weight: 900; color: var(--primary); }
+    .pay-box { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .pay-card { border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 10px; display: flex; align-items: center; gap: 7px; font-size: 0.8rem; font-weight: 800; cursor: pointer; background: #fff; }
+    .pay-card input { width: auto; margin: 0; }
+    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #0b2545; color: white; padding: 9px 16px; border-radius: 22px; font-size: 0.84rem; font-weight: 700; z-index: 600; display: none; }
+    .order-card { border: 1px solid var(--border); border-radius: 12px; padding: 11px; margin-top: 8px; background: #f8fafc; font-size: 0.85rem; }
+    .otp-badge-box { margin-top: 8px; background: #fff7ed; border: 1.5px dashed #f97316; border-radius: 10px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; }
+    .otp-code-big { font-size: 1.2rem; font-weight: 900; letter-spacing: 3px; color: #c2410c; background: #ffedd5; padding: 3px 10px; border-radius: 8px; }
+    .pill { padding: 2px 8px; border-radius: 12px; font-size: 0.7rem; font-weight: 800; background: #fef3c7; color: #92400e; }
+    .pill.closed { background: #fee2e2; color: #991b1b; }
+    .pill.open { background: #dcfce7; color: #166534; }
+    .service-note-box { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 8px 10px; border-radius: 10px; font-size: 0.76rem; font-weight: 700; margin-top: 8px; }
+    .loc-card { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px; margin-top: 8px; font-size: 0.78rem; }
+
+    .acc-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 12px 0; padding-bottom: 4px; }
+    .acc-tab { padding: 7px 11px; border-radius: 10px; border: 1px solid var(--border); background: #f1f5f9; font-size: 0.74rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .acc-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .wallet-box { background: linear-gradient(135deg, #0b2545 0%, #f97316 100%); color: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+    .wallet-box small { font-size: 0.72rem; opacity: 0.92; display: block; }
+    .wallet-box b { font-size: 1.65rem; font-weight: 900; display: block; margin-top: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ref-code-box { background: #fff7ed; border: 1.5px dashed var(--accent); border-radius: 12px; padding: 12px; text-align: center; margin: 10px 0; }
+    .ref-code-box b { font-size: 1.25rem; color: var(--primary); letter-spacing: 1px; display: block; margin-top: 4px; }
+    .coupon-header-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; margin-bottom: 4px; }
+    .coupon-header-row label { margin: 0; }
+    .coupon-tags-inline { display: flex; gap: 5px; flex-wrap: wrap; }
+    .coupon-code-chip { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; cursor: pointer; }
+    .coupon-row { display: flex; gap: 8px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<!-- MANDATORY SECURE LOGIN & REGISTER GATE -->
+<div id="userAuthGate" class="auth-gate">
+  <div class="auth-card">
+    <div style="text-align:center;">
+      <div style="width:54px; height:54px; margin:0 auto 8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; display:flex; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 100 110" width="38" height="38" xmlns="http://www.w3.org/2000/svg">
+          <path d="M36 22 V14 C36 7 64 7 64 14 V22" fill="none" stroke="#0b2545" stroke-width="6" stroke-linecap="round"/>
+          <rect x="25" y="22" width="50" height="76" rx="25" fill="#0b2545"/>
+          <rect x="37" y="34" width="12" height="52" rx="5" fill="#ffffff"/>
+          <path d="M20 58 Q40 68 78 28 L88 38 L58 63 L85 92 L67 92 L47 68 Q27 68 20 58 Z" fill="#f97316"/>
+        </svg>
+      </div>
+      <h2 style="font-size:1.3rem; font-weight:900; color:var(--primary);">Kunda<span style="color:var(--accent);">One</span></h2>
+      <small style="color:var(--muted); font-weight:700;">🔒 ಸುರಕ್ಷಿತ ಆರ್ಡರ್‌ಗಾಗಿ Login ಅಥವಾ Register ಕಡ್ಡಾಯ</small>
+    </div>
+
+    <div class="auth-switch">
+      <button type="button" id="authBtnLogin" class="auth-tab-btn active" onclick="switchAuthMode('login')">🔓 Login</button>
+      <button type="button" id="authBtnRegister" class="auth-tab-btn" onclick="switchAuthMode('register')">📝 New Register</button>
+    </div>
+
+    <div id="authMessageBox" class="auth-msg"></div>
+
+    <!-- LOGIN PANE: Mobile Number OR Name + Password -->
+    <div id="authLoginPane">
+      <label>Mobile Number ಅಥವಾ Name *</label>
+      <input type="text" id="loginIdInput" placeholder="ಉದಾ: 9876543210 ಅಥವಾ ರಮೇಶ್ ಶೆಟ್ಟಿ" autocomplete="username">
+
+      <label>Password *</label>
+      <input type="password" id="loginPasswordInput" placeholder="ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ" autocomplete="current-password">
+
+      <div style="display:flex; justify-content:flex-end; margin-top:6px;">
+        <button type="button" style="background:none; border:none; color:var(--blue); font-size:0.78rem; font-weight:800; cursor:pointer;" onclick="openForgotPasswordBox()">
+          🔑 Forgot Password? (Email Reset)
+        </button>
+      </div>
+
+      <button type="button" id="loginSubmitBtn" class="btn btn-success" style="width:100%; margin-top:12px; padding:11px;" onclick="handleUserLogin()">
+        🔓 Secure Login & Lock Session
+      </button>
+
+      <!-- FORGOT PASSWORD INLINE PANEL -->
+      <div id="forgotPasswordPanel" style="display:none; margin-top:12px; padding:11px; border-radius:12px; background:#f0f9ff; border:1px solid #bae6fd;">
+        <b style="font-size:0.82rem; color:#0369a1; display:block; margin-bottom:4px;">📧 Email ಮೂಲಕ Password Reset ಮಾಡಿ</b>
+        <small style="color:var(--muted); display:block; margin-bottom:6px;">ನಿಮ್ಮ ರಿಜಿಸ್ಟರ್ ಆದ Email ID ನಮೂದಿಸಿ — Password Reset ಲಿಂಕ್ ನಿಮ್ಮ Email ಗೆ ಬರುತ್ತದೆ.</small>
+        <input type="email" id="forgotEmailInput" placeholder="ನಿಮ್ಮ Email ID ನಮೂದಿಸಿ">
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <button type="button" class="btn btn-sm btn-blue" style="flex:1;" onclick="sendResetEmailToUser()">📩 Send Reset Link to Email</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="document.getElementById('forgotPasswordPanel').style.display='none'">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTER PANE: Name, Mobile No, Email, Password, GPS, Address -->
+    <div id="authRegisterPane" style="display:none;">
+      <div class="grid-2">
+        <div>
+          <label>ಪೂರ್ಣ ಹೆಸರು (Full Name) *</label>
+          <input type="text" id="regNameInput" placeholder="ಉದಾ: ರಮೇಶ್ ಶೆಟ್ಟಿ">
+        </div>
+        <div>
+          <label>ಮೊಬೈಲ್ ನಂಬರ್ (10 ಅಂಕಿ) *</label>
+          <input type="tel" id="regPhoneInput" maxlength="10" inputmode="numeric" placeholder="9876543210">
+        </div>
+      </div>
+
+      <label>Email ID (Password Reset ಗೆ ಕಡ್ಡಾಯ) *</label>
+      <input type="email" id="regEmailInput" placeholder="ಉದಾ: ramesh@gmail.com" autocomplete="email">
+
+      <div class="grid-2">
+        <div>
+          <label>Create Password (ಕನಿಷ್ಠ 6 ಅಕ್ಷರ) *</label>
+          <input type="password" id="regPassInput" placeholder="••••••••">
+        </div>
+        <div>
+          <label>Confirm Password *</label>
+          <input type="password" id="regPassConfirmInput" placeholder="••••••••">
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:8px; flex-wrap:wrap;">
+        <label style="margin:0;">GPS Location (ನಿಖರ ಸ್ಥಳ) *</label>
+        <button type="button" class="btn btn-sm btn-blue" onclick="detectRegisterGps()">📍 Get Live GPS</button>
+      </div>
+      <div class="loc-card" id="regGpsBox" style="margin-top:4px; padding:7px 10px;">
+        <span id="regGpsStatus">📍 ಮೇಲಿನ ಬಟನ್ ಒತ್ತಿ GPS Location ಪಡೆಯಿರಿ</span>
+      </div>
+
+      <label>ಮನೆ ಸಂಖ್ಯೆ & ಪೂರ್ಣ ವಿಳಾಸ / Landmark *</label>
+      <textarea id="regAddrInput" rows="2" placeholder="ಉದಾ: ಮನೆ ನಂ 12, ಭಾಗ್ವಾಡಿ ಜಂಕ್ಷನ್ ಹತ್ತಿರ, ಕುಂದಾಪುರ"></textarea>
+
+      <button type="button" id="registerSubmitBtn" class="btn btn-accent" style="width:100%; margin-top:12px; padding:11px;" onclick="handleUserRegister()">
+        ✅ Register, Lock & Enter App
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CUSTOMER APP (VISIBLE ONLY AFTER SECURE LOGIN) -->
+<div id="customerMainApp" style="display:none;">
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo-box" title="KundaOne - Everything You Need. One App.">
+          <svg viewBox="0 0 100 110" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+            <path d="M36 22 V14 C36 7 64 7 64 14 V22" fill="none" stroke="#0b2545" stroke-width="6" stroke-linecap="round"/>
+            <rect x="25" y="22" width="50" height="76" rx="25" fill="#0b2545"/>
+            <rect x="37" y="34" width="12" height="52" rx="5" fill="#ffffff"/>
+            <path d="M20 58 Q40 68 78 28 L88 38 L58 63 L85 92 L67 92 L47 68 Q27 68 20 58 Z" fill="#f97316"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Kunda<span>One</span></h1>
+          <small id="headerTimeLine">Everything You Need. One App. • ನಮ್ಮ ಊರು, ನಮ್ಮ ಆ್ಯಪ್.</small>
+        </div>
+      </div>
+      <div class="hdr-btns">
+        <button type="button" class="btn btn-sm btn-accent" onclick="openModal('adInquiryModal')">📢 Ad ತಂದುಕೊಡಿ</button>
+        <button type="button" class="btn btn-sm btn-blue" onclick="openAccountModal('profile')">👤 Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="ad-carousel">
+      <div class="ad-slides" id="adSlidesTrack"></div>
+      <div class="ad-dots" id="adDotsBox"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+        <span class="locked-chip" id="hdrVerifiedUserChip">🔒 Verified Account</span>
+        <small style="color:var(--muted); font-weight:700;" id="hdrUserPhoneTag"></small>
+      </div>
+      <label>📍 ನಿಮ್ಮ ಡೆಲಿವರಿ / ಸೇವಾ ಝೋನ್ (Zone)</label>
+      <select id="zoneSelect" onchange="renderCatalog();"></select>
+      <input type="text" id="searchInput" placeholder="🔍 ಮೀನು, ಚಿಕನ್, ದಿನಸಿ, ಹಣ್ಣು, ಫ್ಯಾನ್/ಟ್ಯಾಪ್ ಸೇವೆ ಹುಡುಕಿ..." oninput="renderCatalog()" style="margin-top:10px;">
+    </div>
+
+    <div class="cat-grid" id="catGridBox"></div>
+
+    <h2 id="catHeading" style="font-size:1.05rem; margin-bottom:10px;">ಇವತ್ತಿನ ತಾಜಾ ಮೀನು</h2>
+    <div id="catalogList"></div>
+  </div>
+
+  <div class="cart-float" id="cartBar">
+    <div>
+      <strong id="cartSummaryText">0 Items</strong><br>
+      <span id="cartPayText" style="color:#fdba74; font-weight:900; font-size:1rem;">₹0</span>
+    </div>
+    <button type="button" class="btn btn-accent" onclick="openCartModal()">View Cart & Bill ➔</button>
+  </div>
+
+  <div class="modal" id="accountModal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>👤 KundaOne — ನನ್ನ ಖಾತೆ</h3>
+        <button type="button" class="btn btn-sm btn-danger" onclick="closeModal('accountModal')">✕</button>
+      </div>
+
+      <div class="acc-tabs">
+        <button type="button" class="acc-tab active" id="atab-profile" onclick="switchAccountTab('profile')">👤 Profile</button>
+        <button type="button" class="acc-tab" id="atab-orders" onclick="switchAccountTab('orders')">📦 Orders & OTP</button>
+        <button type="button" class="acc-tab" id="atab-earnings" onclick="switchAccountTab('earnings')">💰 Earnings & Withdraw</button>
+        <button type="button" class="acc-tab" id="atab-refer" onclick="switchAccountTab('refer')">🎁 Refer & Earn</button>
+        <button type="button" class="acc-tab" id="atab-share" onclick="switchAccountTab('share')">📤 Share & Help</button>
+      </div>
+
+      <div id="apane-profile">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+          <span class="locked-chip">🔒 Account Locked & Verified</span>
+          <button type="button" class="btn btn-sm btn-danger" onclick="logoutCustomerAccount()">🚪 Logout</button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>ನಿಮ್ಮ ಹೆಸರು *</label>
+            <input type="text" id="profName" placeholder="ಉದಾ: ರಮೇಶ್ ಶೆಟ್ಟಿ">
+          </div>
+          <div>
+            <label>ಮೊಬೈಲ್ ನಂಬರ್ (Locked) *</label>
+            <input type="tel" id="profPhone" maxlength="10" readonly>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Email ID (Password Reset ಗೆ)</label>
+            <input type="email" id="profEmail" readonly>
+          </div>
+          <div>
+            <label>ಮನೆ ಸಂಖ್ಯೆ / ಫ್ಲಾಟ್ / ಬೀದಿ</label>
+            <input type="text" id="profHouse" placeholder="ಉದಾ: ಮನೆ ನಂ 12, ಭಾಗ್ವಾಡಿ">
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap;">
+          <label style="margin:0;">ನಿಜವಾದ ವಿಳಾಸ / ಲ್ಯಾಂಡ್‌ಮಾರ್ಕ್ *</label>
+          <button type="button" class="btn btn-sm btn-blue" onclick="detectRealLocation('profile')">📍 Update My Real GPS Location</button>
+        </div>
+        <textarea id="profAddr" rows="2" placeholder="ಉದಾ: ಭಾಗ್ವಾಡಿ ಜಂಕ್ಷನ್ ಹತ್ತಿರ, ಹೇಮ್ಮಾಡಿ–ಕೊಲ್ಲೂರು ರಸ್ತೆ"></textarea>
+
+        <div class="loc-card" id="profLocBox">
+          <b>🗺️ Real GPS Location:</b> <span id="profLocText">ಇನ್ನೂ GPS Location ಸೆಟ್ ಮಾಡಿಲ್ಲ</span>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-success" style="flex:2;" onclick="saveUserProfile()">💾 Update Profile</button>
+          <button type="button" class="btn btn-blue" style="flex:1;" onclick="triggerProfilePasswordReset()">🔑 Reset Password</button>
+        </div>
+      </div>
+
+      <div id="apane-orders" style="display:none;">
+        <div id="myOrdersHistoryBox"></div>
+      </div>
+
+      <div id="apane-earnings" style="display:none;">
+        <div class="wallet-box">
+          <small>Total Available Earnings (Ad + Delivered Refer Bonus)</small>
+          <b id="walletBalanceDisplay">₹0</b>
+          <small id="walletBreakdownSub" style="margin-top:4px;">Ad: ₹0 • Refer (Delivered): ₹0 • Pending Refer: ₹0 • Paid: ₹0</small>
+        </div>
+
+        <label>Withdraw ಮೊತ್ತ (₹) *</label>
+        <input type="number" id="wdAmount" min="1" placeholder="ಉದಾ: 200">
+
+        <label>ಪಾವತಿ ವಿಧಾನ (UPI ಅಥವಾ Bank Account) *</label>
+        <select id="wdMethod" onchange="toggleWdFields()">
+          <option value="UPI">📱 UPI ID (GPay / PhonePe / Paytm / BHIM)</option>
+          <option value="BANK">🏦 Bank Account (Account No + IFSC)</option>
+        </select>
+
+        <div id="wdUpiBox">
+          <label>ನಿಮ್ಮ UPI ID *</label>
+          <input type="text" id="wdUpiId" placeholder="ಉದಾ: ramesh@okicici ಅಥವಾ 9876543210@ybl">
+        </div>
+
+        <div id="wdBankBox" style="display:none;">
+          <label>ಖಾತೆದಾರರ ಹೆಸರು (Account Holder Name) *</label>
+          <input type="text" id="wdAccHolder" placeholder="ಬ್ಯಾಂಕ್ ಪಾಸ್‌ಬುಕ್‌ನಲ್ಲಿರುವ ಹೆಸರು">
+          <div class="grid-2">
+            <div>
+              <label>Bank Account Number *</label>
+              <input type="text" id="wdAccNo" placeholder="Account Number">
+            </div>
+            <div>
+              <label>IFSC Code *</label>
+              <input type="text" id="wdIfsc" placeholder="ಉದಾ: SBIN0001234">
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-purple" style="width:100%; margin-top:12px;" onclick="submitWithdrawRequest()">💸 Request Withdraw (Send to WhatsApp)</button>
+        <div id="myWithdrawListBox" style="margin-top:12px;"></div>
+      </div>
+
+      <div id="apane-refer" style="display:none;">
+        <div class="card" style="background:#fff7ed; border-color:#fdba74; margin-bottom:10px;">
+          <h4 style="font-size:1rem; color:var(--primary);">🎁 ಸ್ನೇಹಿತರನ್ನು ರೆಫರ್ ಮಾಡಿ — ಪ್ರತಿ Delivered ಆರ್ಡರ್‌ಗೆ ₹25!</h4>
+          <p style="font-size:0.8rem; color:var(--muted); margin-top:4px;">
+            ನಿಮ್ಮ Referral Code ಮೂಲಕ ಸ್ನೇಹಿತರು ಆರ್ಡರ್ ಮಾಡಿ ಅದು <b>Delivered</b> ಆದ ತಕ್ಷಣ ನಿಮಗೆ <b>₹25</b> Bonus ನೇರವಾಗಿ ನಿಮ್ಮ <b>Earnings</b> ವ್ಯಾಲೆಟ್‌ಗೆ ಸೇರುತ್ತದೆ.
+          </p>
+          <div class="ref-code-box">
+            <small style="color:var(--muted); font-weight:700;">ನಿಮ್ಮ Referral Code</small>
+            <b id="myRefCodeDisplay">KO-USER</b>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-success" style="flex:1;" onclick="shareReferWhatsApp()">📲 WhatsApp Refer</button>
+            <button type="button" class="btn btn-sm btn-blue" style="flex:1;" onclick="copyReferCode()">📋 Copy Code</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <h4 style="font-size:0.9rem;">📋 ನಿಮ್ಮ Referral Bonus ಸ್ಥಿತಿ (₹25 / Order)</h4>
+          <div id="myReferStatusListBox" style="margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <div id="apane-share" style="display:none;">
+        <div class="card" style="background:#f8fafc; border-color:#cbd5e1; text-align:center; margin-bottom:10px;">
+          <h4 style="font-size:1rem; color:var(--primary); margin-bottom:6px;">🛍️ KundaOne ಆ್ಯಪ್ ಶೇರ್ ಮಾಡಿ</h4>
+          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">
+            Everything You Need. One App. • ನಮ್ಮ ಊರು, ನಮ್ಮ ಆ್ಯಪ್.
+          </p>
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+            <button type="button" class="btn btn-success" onclick="shareAppWhatsApp()">📲 Share on WhatsApp</button>
+            <button type="button" class="btn btn-blue" onclick="copyAppLink()">📋 Copy App Link</button>
+          </div>
+        </div>
+
+        <div class="card" style="text-align:center; margin-bottom:0;">
+          <h4 style="font-size:0.95rem; margin-bottom:6px;">📞 Help & Support</h4>
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+            <a class="btn btn-sm btn-success" href="https://wa.me/919108151310?text=%F0%9F%9B%8D%EF%B8%8F%20KundaOne%20Support" target="_blank" rel="noopener noreferrer">💬 WhatsApp Help</a>
+            <a class="btn btn-sm btn-blue" href="tel:9108151310">📞 Call Support</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="adInquiryModal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>📢 Ad ತಂದುಕೊಡಿ — Commission ಪಡೆಯಿರಿ!</h3>
+        <button type="button" class="btn btn-sm btn-danger" onclick="closeModal('adInquiryModal')">✕</button>
+      </div>
+      <label>ಜಾಹೀರಾತು ತಂದ ನಿಮ್ಮ ಹೆಸರು / ಮೊಬೈಲ್ (Commission ಗೆ) *</label>
+      <input type="text" id="inqRefUser" placeholder="ಉದಾ: ಕಿರಣ್ - 9845012345">
+      <label>ಅಂಗಡಿ / ಬ್ಯುಸಿನೆಸ್ ಹೆಸರು *</label>
+      <input type="text" id="inqBizName" placeholder="ಉದಾ: ಕುಂದಾಪುರ ಜ್ಯುವೆಲರಿ">
+      <label>Ad ವಿವರ / Image ಅಥವಾ Video ಲಿಂಕ್</label>
+      <input type="text" id="inqOfferText" placeholder="ಉದಾ: Image/Video Ad - 15 ದಿನ">
+      <label>ಬ್ಯುಸಿನೆಸ್ ಸಂಪರ್ಕ ಮೊಬೈಲ್ ನಂಬರ್ *</label>
+      <input type="tel" id="inqPhone" maxlength="10" placeholder="9876543210">
+      <button type="button" class="btn btn-success" style="width:100%; margin-top:12px;" onclick="submitAdInquiry()">✅ Submit & Send to WhatsApp</button>
+    </div>
+  </div>
+
+  <div class="modal" id="cartModal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>🛒 Cart, Price Breakup & Delivery Location</h3>
+        <button type="button" class="btn btn-sm btn-danger" onclick="closeModal('cartModal')">✕</button>
+      </div>
+      <div id="cartLines" style="margin-top:10px;"></div>
+
+      <div class="coupon-header-row">
+        <label>🎟️ Coupon Code (ಐಚ್ಛಿಕ)</label>
+        <div class="coupon-tags-inline" id="availableCouponChips"></div>
+      </div>
+      <div class="coupon-row">
+        <input type="text" id="couponCodeInput" placeholder="Coupon Code ಟೈಪ್ ಮಾಡಿ">
+        <button type="button" class="btn btn-sm btn-accent" onclick="applyCouponCode()">Apply</button>
+      </div>
+      <small id="couponStatusMsg" style="color:var(--success); font-weight:700; display:block; margin-top:4px;"></small>
+
+      <div class="bill-table" id="billBreakup"></div>
+      <div id="serviceMaterialNote" class="service-note-box" style="display:none;">
+        ℹ️ ಗಮನಿಸಿ: ಇದು ಸೇವಾ ಶುಲ್ಕ (Labour / Service Charge) ಮಾತ್ರ. ವೈರ್, ಟ್ಯಾಪ್, ಪೈಪ್ ಮುಂತಾದ ಸಾಮಗ್ರಿಗಳ (Spare Parts) ಬೆಲೆ ಪ್ರತ್ಯೇಕವಾಗಿರುತ್ತದೆ.
+      </div>
+
+      <div style="margin-top:8px;">
+        <span class="locked-chip">🔒 Verified Delivery Account Details</span>
+      </div>
+
+      <label>ನಿಮ್ಮ ಹೆಸರು *</label>
+      <input type="text" id="cName" placeholder="ಉದಾ: ರಮೇಶ್ ಶೆಟ್ಟಿ">
+
+      <div class="grid-2">
+        <div>
+          <label>ಮೊಬೈಲ್ ನಂಬರ್ (Verified) *</label>
+          <input type="tel" id="cPhone" maxlength="10" readonly>
+        </div>
+        <div>
+          <label>ಮನೆ / ಕಟ್ಟಡ ವಿವರ</label>
+          <input type="text" id="cHouse" placeholder="ಉದಾ: ಮನೆ ನಂ 12">
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap;">
+        <label style="margin:0;">ಡೆಲಿವರಿ / ಸೇವಾ ವಿಳಾಸ & ಲ್ಯಾಂಡ್‌ಮಾರ್ಕ್ *</label>
+        <button type="button" class="btn btn-sm btn-blue" onclick="detectRealLocation('cart')">📍 Refresh Live GPS</button>
+      </div>
+      <textarea id="cAddr" rows="2" placeholder="ಉದಾ: ಭಾಗ್ವಾಡಿ ಜಂಕ್ಷನ್ ಹತ್ತಿರ"></textarea>
+      <small id="cartGpsStatus" style="color:var(--primary); font-weight:700; display:block; margin-top:3px;"></small>
+
+      <label>🎁 ಸ್ನೇಹಿತರ Referral Code (ಐಚ್ಛಿಕ — ಆರ್ಡರ್ Delivered ಆದಾಗ ₹25 Bonus)</label>
+      <input type="text" id="cFriendRefCode" placeholder="ಉದಾ: KO-1234">
+
+      <label>ಪಾವತಿ ವಿಧಾನ (Payment Method) *</label>
+      <div class="pay-box">
+        <label class="pay-card">
+          <input type="radio" name="userPayMethod" value="COD" checked>
+          💵 Cash on Delivery / Service
+        </label>
+        <label class="pay-card">
+          <input type="radio" name="userPayMethod" value="RAZORPAY">
+          💳 Online (Razorpay)
+        </label>
+      </div>
+
+      <label>ವಿಶೇಷ ಸೂಚನೆ / Note (ಐಚ್ಛಿಕ)</label>
+      <input type="text" id="cNote" placeholder="ಉದಾ: ಬೆಳಿಗ್ಗೆ 9 ಗಂಟೆಗೆ ಬನ್ನಿ / ಸಣ್ಣ ಪೀಸ್ ಮಾಡಿ...">
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <button type="button" class="btn btn-danger" style="flex:1;" onclick="closeModal('cartModal')">Close</button>
+        <button type="button" class="btn btn-success" style="flex:2;" onclick="submitOrder()">✅ Confirm Order</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ADMIN_WHATSAPP_NUMBER = "919108151310";
+  const RAZORPAY_ACCOUNT_ID = "acc_T2ahvqX7PIBkZU";
+  const RAZORPAY_MERCHANT_ID = "T2ahvqX7PIBkZU";
+  const RAZORPAY_API_KEY_ID = "rzp_live_U8Q4r9KgFVCz3F";
+  const REFER_BONUS_AMOUNT = 25;
+
+  // Unified New Firebase RTDB & Auth Config
+  const RTDB_BASE = "https://kundaone-6c532-default-rtdb.firebaseio.com/kundafresh_rtdb";
+  const FIREBASE_WEB_API_KEY = "AIzaSyD-kundaone-6c532-web-key";
+
+  // Unified Storage Keys across User, Shop Owner, Delivery Boy & Master Admin
+  const ORDERS_KEY = "kundaone_pro_orders_v1";
+  const CATALOG_KEY = "kundaone_pro_catalog_v2";
+  const ITEMS_KEY = "kundaone_master_items_v1";
+  const COUPONS_KEY = "kundaone_master_coupons_v1";
+  const ADS_KEY = "kundaone_media_ads_v1";
+  const AD_INQ_KEY = "kundaone_ad_inquiries_v1";
+  const REFER_EARN_KEY = "kundaone_refer_earnings_v1";
+  const WITHDRAW_KEY = "kundaone_user_withdraws_v1";
+  const LEGACY_WITHDRAW_KEY = "kundaone_withdraw_requests_v1";
+  const PROFILE_KEY = "kundaone_user_profile_v1";
+  const AUTH_SESSION_KEY = "kundaone_locked_user_session_v1";
+  const LAST_ORDER_TS_KEY = "kundaone_last_order_ts_v1";
+  const CONFIG_KEY = "kundaone_master_config_v1";
+  const ZONES_KEY = "kundaone_master_zones_v1";
+  const CATS_KEY = "kundaone_master_cats_v1";
+
+  const ZONE_HUB_COORDS = {
+    "Bagvadi - Hemmadi - Noojadi - Haklady": { lat: 13.7045, lng: 74.6820 },
+    "Kundapura - Koteshwara - Tekkatte": { lat: 13.6215, lng: 74.6915 }
+  };
+
+  const DEFAULT_COUPONS = [
+    { id: "cpn_fresh25", code: "FRESH25", type: "flat", value: 25, minOrder: 0, active: true },
+    { id: "cpn_first50", code: "FIRST50", type: "flat", value: 50, minOrder: 0, active: true }
+  ];
+
+  const DEFAULT_ZONES = ["Bagvadi - Hemmadi - Noojadi - Haklady", "Kundapura - Koteshwara - Tekkatte"];
+
+  const DEFAULT_CATS = [
+    { key: "fish", icon: "🐟", label: "Fresh Fish", live: true },
+    { key: "chicken", icon: "🍗", label: "Chicken", live: true },
+    { key: "grocery", icon: "🛒", label: "Grocery", live: true },
+    { key: "fruits", icon: "🍎", label: "Fruits", live: true },
+    { key: "masala", icon: "🌶️", label: "Masala", live: true },
+    { key: "dairy", icon: "🥛", label: "Dairy Products", live: true },
+    { key: "home_products", icon: "🫙", label: "Home Products", live: true },
+    { key: "electric", icon: "⚡", label: "Electric Work", live: true },
+    { key: "plumbing", icon: "🚰", label: "Plumbing Work", live: true },
+    { key: "climber", icon: "🌴", label: "Tree Climber", live: true },
+    { key: "grass_cutting", icon: "🌿", label: "Grass Cutting", live: true },
+    { key: "bus", icon: "🚌", label: "Bus Info", live: true }
+  ];
+
+  const DEFAULT_MEDIA_ADS = [
+    { id: "m_ad_1", type: "image", src: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=900&q=80", fee: 1000, durationSec: 4, active: true },
+    { id: "m_ad_2", type: "video", src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", fee: 2000, durationSec: 6, active: true }
+  ];
+
+  const Z1 = "Bagvadi - Hemmadi - Noojadi - Haklady";
+
+  const DEFAULT_CATALOG = [
+    { id: "z1_f1", zone: Z1, shopId: "JAYA09", cat: "fish", name: "ಬಂಗುಡೆ (Bangude)", pricePer500g: 120, inStock: true, img: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=300&q=75" },
+    { id: "z1_f2", zone: Z1, shopId: "JAYA09", cat: "fish", name: "ಅಂಜಲ್ (Anjal / Seer)", pricePer500g: 480, inStock: true, img: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=300&q=75" },
+    { id: "z1_c1", zone: Z1, shopId: "SHOP_CHICKEN_Z1", cat: "chicken", name: "ಬ್ರಾಯ್ಲರ್ ಚಿಕನ್ (Broiler)", pricePer500g: 115, inStock: true, img: "https://images.unsplash.com/photo-1604503468506-a8da13d82571?auto=format&fit=crop&w=300&q=75" },
+    { id: "z1_g1", zone: Z1, shopId: "SHOP_GROCERY_Z1", cat: "grocery", name: "ಕುಚಲಕ್ಕಿ (Boiled Rice)", pricePer500g: 35, inStock: true, img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=300&q=75" },
+    { id: "z1_fr1", zone: Z1, shopId: "SHOP_FRUITS_Z1", cat: "fruits", name: "ಬಾಳೆಹಣ್ಣು (Banana)", pricePer500g: 40, inStock: true, img: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=300&q=75" },
+    { id: "z1_m1", zone: Z1, shopId: "SHOP_MASALA_Z1", cat: "masala", name: "ಮೀನು ಸಾರಿನ ಮಸಾಲೆ (Fish Masala)", pricePer500g: 160, inStock: true, img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=300&q=75" },
+    { id: "z1_d1", zone: Z1, shopId: "SHOP_DAIRY_Z1", cat: "dairy", name: "ತಾಜಾ ಹಾಲು (Fresh Milk)", pricePer500g: 24, inStock: true, img: "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=300&q=75" },
+    { id: "z1_h1", zone: Z1, shopId: "SHOP_HOME_Z1", cat: "home_products", name: "ಮಾವಿನ ಉಪ್ಪಿನಕಾಯಿ (Mango Pickle)", pricePer500g: 120, inStock: true, img: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=300&q=75" },
+    { id: "z1_e1", zone: Z1, shopId: "JAYAELEC01", cat: "electric", name: "Fan Fitting", pricePer500g: 150, inStock: true, img: "" },
+    { id: "z1_e2", zone: Z1, shopId: "JAYAELEC01", cat: "electric", name: "Holder & Tube Light Fitting", pricePer500g: 100, inStock: true, img: "" },
+    { id: "z1_p1", zone: Z1, shopId: "JAYAPLUMB01", cat: "plumbing", name: "Tap & Wash Basin Fitting", pricePer500g: 180, inStock: true, img: "" },
+    { id: "z1_cl1", zone: Z1, shopId: "SHOP_CLIMB_Z1", cat: "climber", name: "ತೆಂಗಿನ ಮರ (Coconut Tree)", pricePer500g: 60, inStock: true, img: "" },
+    { id: "z1_gr1", zone: Z1, shopId: "SHOP_GRASS_Z1", cat: "grass_cutting", name: "Grass Cutting (Per Hour)", pricePer500g: 250, inStock: true, img: "" },
+    { id: "z1_b1", zone: Z1, shopId: "SHOP_BUS_Z1", cat: "bus", name: "ಬಗ್ವಾಡಿ → ಕುಂದಾಪುರ ಬಸ್ ಸಮಯ", pricePer500g: 0, inStock: true, busInfo: "07:15 AM, 08:30 AM, 10:00 AM, 01:15 PM, 04:45 PM, 06:30 PM" }
+  ];
+
+  const DEFAULT_CONFIG = {
+    headerTagline: "Everything You Need. One App. • ನಮ್ಮ ಊರು, ನಮ್ಮ ಆ್ಯಪ್.",
+    profitMode: "fixed", fixedProfitPerItem: 25, commissionPct: 15,
+    deliveryCharge: 25, serviceVisitCharge: 50, freeDeliveryAbove: 499, packingCharge: 15, extraAddonCharge: 10, extraAddonLabel: "Ice Box & Hygienic Add-on"
+  };
+
+  let activeCat = "fish";
+  let cart = [];
+  let appliedCoupon = null;
+  let adSlideIndex = 0;
+  let adTimer = null;
+  let lastSnapshot = "";
+  let detectedGpsCoords = null;
+  let registerGpsCoords = null;
+
+  const WEIGHT_CATS = ["fish", "chicken", "grocery", "fruits", "masala"];
+  const PACKET_CATS = ["dairy", "home_products"];
+  const SERVICE_CATS = ["electric", "plumbing", "climber", "grass_cutting"];
+  const CUT_CATS = ["fish", "chicken"];
+
+  function isWeightBasedCat(catKey) { return WEIGHT_CATS.includes(catKey); }
+  function isPacketCat(catKey) { return PACKET_CATS.includes(catKey); }
+  function isServiceCat(catKey) { return SERVICE_CATS.includes(catKey); }
+  function isCutPieceCat(catKey) { return CUT_CATS.includes(catKey); }
+
+  function safeNum(v, fallback = 0) {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  function isSafeUrl(u) {
+    return /^https?:\/\//i.test(String(u || "").trim());
+  }
+
+  function normalizeArr(val) {
+    if (!val) return [];
+    if (Array.isArray(val)) return val.filter(Boolean);
+    if (typeof val === "object") {
+      return Object.entries(val).map(([k, v]) => (v && typeof v === "object" ? { id: v.id || k, ...v } : null)).filter(Boolean);
+    }
+    return [];
+  }
+
+  /* ================= SECURE AUTH, REGISTER, PASSWORD RESET & AUTO-LOCK ================= */
+  function emailToKey(email) {
+    return String(email || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "_");
+  }
+
+  async function hashPassword(str) {
+    const data = new TextEncoder().encode("KO_SALT_" + String(str));
+    const buf = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function getLockedSession() {
+    try {
+      const s = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || "null");
+      return (s && s.locked && s.phone && s.name) ? s : null;
+    } catch (e) { return null; }
+  }
+
+  function setAuthMsg(text, type = "err") {
+    const el = document.getElementById("authMessageBox");
+    if (!el) return;
+    if (!text) { el.className = "auth-msg"; el.textContent = ""; return; }
+    el.className = "auth-msg " + type;
+    el.textContent = text;
+  }
+
+  function switchAuthMode(mode) {
+    setAuthMsg("");
+    const isLogin = mode === "login";
+    document.getElementById("authLoginPane").style.display = isLogin ? "block" : "none";
+    document.getElementById("authRegisterPane").style.display = isLogin ? "none" : "block";
+    document.getElementById("authBtnLogin").classList.toggle("active", isLogin);
+    document.getElementById("authBtnRegister").classList.toggle("active", !isLogin);
+  }
+
+  function openForgotPasswordBox() {
+    document.getElementById("forgotPasswordPanel").style.display = "block";
+  }
+
+  function detectRegisterGps() {
+    if (!navigator.geolocation) {
+      toast("ನಿಮ್ಮ ಬ್ರೌಸರ್ GPS ಬೆಂಬಲಿಸುವುದಿಲ್ಲ.");
+      return;
+    }
+    toast("📍 Live GPS ಪಡೆಯಲಾಗುತ್ತಿದೆ...");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        registerGpsCoords = { lat, lng };
+        detectedGpsCoords = { lat, lng };
+        document.getElementById("regGpsStatus").innerHTML = `✅ GPS Locked: <b>${lat}, ${lng}</b>`;
+        const addrInp = document.getElementById("regAddrInput");
+        if (addrInp && !addrInp.value.trim()) {
+          addrInp.value = `GPS (${lat}, ${lng}) - `;
+        }
+        toast("📍 GPS Location ಸಿದ್ಧವಾಗಿದೆ!");
+      },
+      () => {
+        toast("Location Permission Allow ಮಾಡಿ.");
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  async function firebaseAuthRest(endpoint, payload) {
+    try {
+      const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${endpoint}?key=${FIREBASE_WEB_API_KEY}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) return { ok: false, error: data?.error?.message || "AUTH_ERROR" };
+      return { ok: true, data };
+    } catch (e) {
+      return { ok: false, error: "NETWORK_ERROR" };
+    }
+  }
+
+  async function sendResetEmailToUser() {
+    const email = (document.getElementById("forgotEmailInput").value || "").trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setAuthMsg("ದಯವಿಟ್ಟು ಸರಿಯಾದ Email ID ನಮೂದಿಸಿ.", "err");
+      return;
+    }
+
+    const fbRes = await firebaseAuthRest("sendOobCode", { requestType: "PASSWORD_RESET", email });
+    if (fbRes.ok) {
+      setAuthMsg(`✅ Password Reset ಲಿಂಕ್ ಅನ್ನು ${email} ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ! ನಿಮ್ಮ Email Inbox / Spam ಪರಿಶೀಲಿಸಿ.`, "ok");
+      toast("📧 Password Reset Email ಕಳುಹಿಸಲಾಗಿದೆ!");
+      return;
+    }
+
+    const eKey = emailToKey(email);
+    const dbUser = await rtdbGet(`users/${eKey}`);
+    if (!dbUser) {
+      setAuthMsg("❌ ಈ Email ID ನೊಂದಿಗೆ ಯಾವುದೇ ಖಾತೆ ರಿಜಿಸ್ಟರ್ ಆಗಿಲ್ಲ.", "err");
+      return;
+    }
+
+    await rtdbPut(`password_resets/${eKey}`, {
+      email,
+      phone: dbUser.phone || "",
+      name: dbUser.name || "",
+      requestedAt: new Date().toLocaleString()
+    });
+    setAuthMsg(`📩 ${email} ಗೆ Password Reset ವಿನಂತಿ ದಾಖಲಾಗಿದೆ. Firebase Console ನಲ್ಲಿ Email/Password Auth ಸಕ್ರಿಯವಾಗಿದ್ದರೆ ತಕ್ಷಣ Email ಬರುತ್ತದೆ.`, "ok");
+  }
+
+  async function triggerProfilePasswordReset() {
+    const session = getLockedSession();
+    if (!session || !session.email) {
+      toast("ಈ ಖಾತೆಗೆ Email ಲಿಂಕ್ ಆಗಿಲ್ಲ.");
+      return;
+    }
+    const fbRes = await firebaseAuthRest("sendOobCode", { requestType: "PASSWORD_RESET", email: session.email });
+    if (fbRes.ok) {
+      toast(`📧 Password Reset ಲಿಂಕ್ ${session.email} ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ!`);
+    } else {
+      await rtdbPut(`password_resets/${emailToKey(session.email)}`, {
+        email: session.email,
+        phone: session.phone,
+        requestedAt: new Date().toLocaleString()
+      });
+      toast(`📩 ${session.email} ಗೆ Password Reset ವಿನಂತಿ ಕಳುಹಿಸಲಾಗಿದೆ.`);
+    }
+  }
+
+  async function handleUserRegister() {
+    const name = (document.getElementById("regNameInput").value || "").trim();
+    const phone = (document.getElementById("regPhoneInput").value || "").trim();
+    const email = (document.getElementById("regEmailInput").value || "").trim().toLowerCase();
+    const pass = (document.getElementById("regPassInput").value || "").trim();
+    const pass2 = (document.getElementById("regPassConfirmInput").value || "").trim();
+    const addr = (document.getElementById("regAddrInput").value || "").trim();
+
+    if (!name) { setAuthMsg("ದಯವಿಟ್ಟು ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರು ನಮೂದಿಸಿ.", "err"); return; }
+    if (!/^[6-9][0-9]{9}$/.test(phone)) { setAuthMsg("ಸರಿಯಾದ 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ನಂಬರ್ ನಮೂದಿಸಿ.", "err"); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setAuthMsg("ಸರಿಯಾದ Email ID ನಮೂದಿಸಿ.", "err"); return; }
+    if (pass.length < 6) { setAuthMsg("Password ಕನಿಷ್ಠ 6 ಅಕ್ಷರಗಳಿರಬೇಕು.", "err"); return; }
+    if (pass !== pass2) { setAuthMsg("Password ಮತ್ತು Confirm Password ಒಂದೇ ಆಗಿಲ್ಲ.", "err"); return; }
+    if (!registerGpsCoords) { setAuthMsg("ದಯವಿಟ್ಟು '📍 Get Live GPS' ಒತ್ತಿ ನಿಮ್ಮ GPS Location ಪಡೆಯಿರಿ.", "err"); return; }
+    if (!addr || addr.length < 6) { setAuthMsg("ದಯವಿಟ್ಟು ನಿಮ್ಮ ಪೂರ್ಣ ವಿಳಾಸ ಮತ್ತು Landmark ನಮೂದಿಸಿ.", "err"); return; }
+
+    const btn = document.getElementById("registerSubmitBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳ Registering & Locking...";
+
+    const eKey = emailToKey(email);
+    const allUsers = (await rtdbGet("users")) || {};
+    const duplicatePhone = Object.values(allUsers).find(u => u && String(u.phone || "").trim() === phone);
+    if (duplicatePhone) {
+      btn.disabled = false;
+      btn.textContent = "✅ Register, Lock & Enter App";
+      setAuthMsg("❌ ಈ ಮೊಬೈಲ್ ನಂಬರ್ ಈಗಾಗಲೇ ರಿಜಿಸ್ಟರ್ ಆಗಿದೆ. Login ಟ್ಯಾಬ್ ಬಳಸಿ ಲಾಗಿನ್ ಆಗಿ.", "err");
+      return;
+    }
+
+    const existingEmail = await rtdbGet(`users/${eKey}`);
+    if (existingEmail && existingEmail.email) {
+      btn.disabled = false;
+      btn.textContent = "✅ Register, Lock & Enter App";
+      setAuthMsg("❌ ಈ Email ಈಗಾಗಲೇ ರಿಜಿಸ್ಟರ್ ಆಗಿದೆ. Login ಟ್ಯಾಬ್ ಬಳಸಿ ಲಾಗಿನ್ ಆಗಿ.", "err");
+      return;
+    }
+
+    const fbSignUp = await firebaseAuthRest("signUp", { email, password: pass, returnSecureToken: true });
+    const uid = (fbSignUp.ok && fbSignUp.data?.localId) ? fbSignUp.data.localId : ("USR_" + Date.now());
+    const passHash = await hashPassword(pass);
+    const refCode = "KO-" + phone.slice(-4);
+
+    const userRecord = {
+      uid,
+      email,
+      name,
+      phone,
+      addr,
+      lat: registerGpsCoords.lat,
+      lng: registerGpsCoords.lng,
+      passHash,
+      refCode,
+      blocked: false,
+      createdAt: new Date().toLocaleString()
+    };
+
+    await rtdbPut(`users/${eKey}`, userRecord);
+
+    const sessionObj = {
+      locked: true,
+      uid,
+      email,
+      name,
+      phone,
+      addr,
+      lat: registerGpsCoords.lat,
+      lng: registerGpsCoords.lng,
+      refCode,
+      loggedInAt: new Date().toLocaleString()
+    };
+
+    localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionObj));
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(sessionObj));
+    detectedGpsCoords = { lat: registerGpsCoords.lat, lng: registerGpsCoords.lng };
+
+    btn.disabled = false;
+    btn.textContent = "✅ Register, Lock & Enter App";
+    syncCustomerAuthUI();
+    toast(`🔒 ಸ್ವಾಗತ ${name}! ನಿಮ್ಮ ಖಾತೆ ಲಾಕ್ ಆಗಿದೆ.`);
+  }
+
+  // Login using Mobile Number OR Name + Password
+  async function handleUserLogin() {
+    const loginId = (document.getElementById("loginIdInput").value || "").trim();
+    const pass = (document.getElementById("loginPasswordInput").value || "").trim();
+
+    if (!loginId || !pass) {
+      setAuthMsg("Mobile Number ಅಥವಾ Name ಮತ್ತು Password ನಮೂದಿಸಿ.", "err");
+      return;
+    }
+
+    const btn = document.getElementById("loginSubmitBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳ Verifying...";
+
+    const passHash = await hashPassword(pass);
+    const allUsersObj = (await rtdbGet("users")) || {};
+    const usersList = Object.entries(allUsersObj).map(([k, v]) => ({ _key: k, ...(v || {}) }));
+
+    const cleanDigits = loginId.replace(/\D/g, "");
+    const lowerName = loginId.toLowerCase();
+
+    const matchedUser = usersList.find(u => {
+      const uPhone = String(u.phone || "").replace(/\D/g, "");
+      const uName = String(u.name || "").trim().toLowerCase();
+      const byPhone = cleanDigits.length === 10 && uPhone === cleanDigits;
+      const byName = uName && uName === lowerName;
+      return byPhone || byName;
+    });
+
+    if (!matchedUser) {
+      btn.disabled = false;
+      btn.textContent = "🔓 Secure Login & Lock Session";
+      setAuthMsg("❌ ಈ Mobile Number ಅಥವಾ Name ನೊಂದಿಗೆ ಯಾವುದೇ ಖಾತೆ ಸಿಕ್ಕಿಲ್ಲ. New Register ಮಾಡಿ.", "err");
+      return;
+    }
+
+    if (matchedUser.blocked) {
+      btn.disabled = false;
+      btn.textContent = "🔓 Secure Login & Lock Session";
+      setAuthMsg("🚫 Fake Order / ನಿಯಮ ಉಲ್ಲಂಘನೆಯ ಕಾರಣದಿಂದ ನಿಮ್ಮ ಖಾತೆ Block ಆಗಿದೆ.", "err");
+      return;
+    }
+
+    let validPass = matchedUser.passHash === passHash;
+
+    // Sync if user reset password via Firebase Email Reset link
+    if (!validPass && matchedUser.email) {
+      const fbSignIn = await firebaseAuthRest("signInWithPassword", {
+        email: matchedUser.email,
+        password: pass,
+        returnSecureToken: true
+      });
+      if (fbSignIn.ok) {
+        validPass = true;
+        matchedUser.passHash = passHash;
+        await rtdbPut(`users/${matchedUser._key}`, {
+          uid: matchedUser.uid,
+          email: matchedUser.email,
+          name: matchedUser.name,
+          phone: matchedUser.phone,
+          addr: matchedUser.addr,
+          lat: matchedUser.lat,
+          lng: matchedUser.lng,
+          passHash,
+          refCode: matchedUser.refCode,
+          blocked: !!matchedUser.blocked,
+          createdAt: matchedUser.createdAt || new Date().toLocaleString()
+        });
+      }
+    }
+
+    if (!validPass) {
+      btn.disabled = false;
+      btn.textContent = "🔓 Secure Login & Lock Session";
+      setAuthMsg("❌ ತಪ್ಪಾದ Password! Forgot Password ಬಳಸಿ Email ಮೂಲಕ ರೀಸೆಟ್ ಮಾಡಬಹುದು.", "err");
+      return;
+    }
+
+    const sessionObj = {
+      locked: true,
+      uid: matchedUser.uid || ("USR_" + Date.now()),
+      email: matchedUser.email || "",
+      name: matchedUser.name,
+      phone: matchedUser.phone,
+      addr: matchedUser.addr || "",
+      lat: matchedUser.lat || "",
+      lng: matchedUser.lng || "",
+      refCode: matchedUser.refCode || ("KO-" + String(matchedUser.phone || "0000").slice(-4)),
+      loggedInAt: new Date().toLocaleString()
+    };
+
+    localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionObj));
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(sessionObj));
+    if (sessionObj.lat && sessionObj.lng) {
+      detectedGpsCoords = { lat: safeNum(sessionObj.lat), lng: safeNum(sessionObj.lng) };
+    }
+
+    btn.disabled = false;
+    btn.textContent = "🔓 Secure Login & Lock Session";
+    syncCustomerAuthUI();
+    toast(`🔓 ಸ್ವಾಗತ ${sessionObj.name}! ನಿಮ್ಮ ಖಾತೆ ಲಾಕ್ ಆಗಿದೆ.`);
+  }
+
+  function logoutCustomerAccount() {
+    if (!confirm("ನೀವು ಖಾತೆಯಿಂದ Logout ಆಗಲು ಬಯಸುವಿರಾ?")) return;
+    localStorage.removeItem(AUTH_SESSION_KEY);
+    closeModal("accountModal");
+    syncCustomerAuthUI();
+    toast("🔒 Logout ಆಗಿದೆ.");
+  }
+
+  function syncCustomerAuthUI() {
+    const session = getLockedSession();
+    const gate = document.getElementById("userAuthGate");
+    const app = document.getElementById("customerMainApp");
+
+    if (!session) {
+      gate.style.display = "flex";
+      app.style.display = "none";
+      return;
+    }
+
+    gate.style.display = "none";
+    app.style.display = "block";
+    document.getElementById("hdrVerifiedUserChip").textContent = `🔒 ${session.name}`;
+    document.getElementById("hdrUserPhoneTag").textContent = `📞 ${session.phone}`;
+    loadProfileIntoForm();
+  }
+  /* ===================================================================================== */
+
+  function openWhatsAppDirect(text) {
+    const url = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  function generateDeliveryOtp() {
+    return String(Math.floor(1000 + Math.random() * 9000));
+  }
+
+  function getOrderOtp(order) {
+    if (order && order.deliveryOtp) return String(order.deliveryOtp).trim();
+    const idDigits = String(order?.id || "").replace(/\D/g, "");
+    if (idDigits.length >= 4) return idDigits.slice(-4);
+    const seed = Array.from(String(order?.id || "1000")).reduce((s, ch) => s + ch.charCodeAt(0), 0);
+    return String(1000 + (seed % 9000));
+  }
+
+  function computeZoneDistanceKm(zone, coords) {
+    if (!coords || typeof coords.lat !== "number" || typeof coords.lng !== "number") return 3.5;
+    const hub = ZONE_HUB_COORDS[zone] || ZONE_HUB_COORDS[Z1];
+    const R = 6371;
+    const toRad = d => (d * Math.PI) / 180;
+    const dLat = toRad(coords.lat - hub.lat);
+    const dLng = toRad(coords.lng - hub.lng);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(hub.lat)) * Math.cos(toRad(coords.lat)) *
+      Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    const dist = 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return Number(Math.min(25, Math.max(1.2, dist + 1.1)).toFixed(1));
+  }
+
+  function formatWeightLabel(packs) {
+    const p = Math.max(1, safeNum(packs, 1));
+    const grams = p * 500;
+    if (grams >= 1000) {
+      const kg = grams / 1000;
+      return `${Number.isInteger(kg) ? kg : kg.toFixed(1)} kg (${p})`;
+    }
+    return `${grams}g (${p})`;
+  }
+
+  function getUnitShortSuffix(catKey) {
+    if (isWeightBasedCat(catKey)) return "/ 500g";
+    if (isPacketCat(catKey)) return "/ Packet";
+    if (catKey === "climber") return "/ ಮರ";
+    if (catKey === "grass_cutting") return "/ Hr";
+    return "/ Service";
+  }
+
+  function normalizeCatsList(rawCats) {
+    const arr = normalizeArr(rawCats);
+    const expanded = [];
+    arr.forEach(c => {
+      if (c.key === "electric_plumb" || /electric\s*\/\s*plumb/i.test(c.label || "")) {
+        if (!expanded.some(x => x.key === "electric")) {
+          expanded.push({ key: "electric", icon: "⚡", label: "Electric Work", live: c.live !== false });
+        }
+        if (!expanded.some(x => x.key === "plumbing")) {
+          expanded.push({ key: "plumbing", icon: "🚰", label: "Plumbing Work", live: c.live !== false });
+        }
+      } else {
+        expanded.push({ ...c });
+      }
+    });
+    DEFAULT_CATS.forEach(dc => {
+      if (!expanded.some(x => x.key === dc.key)) {
+        expanded.push({ ...dc });
+      }
+    });
+    return expanded;
+  }
+
+  function inferItemCategory(item) {
+    const rawCat = String(item?.cat || "").toLowerCase();
+    const nm = String(item?.name || "").toLowerCase();
+    if (rawCat === "electric" || rawCat === "plumbing" || rawCat === "climber" || rawCat === "grass_cutting") {
+      if (rawCat === "electric" && /(tap|basin|sink|flush|pipe|plumb|tank\s*clean)/i.test(nm)) {
+        return "plumbing";
+      }
+      return rawCat;
+    }
+    if (rawCat === "electric_plumb") {
+      return /(tap|basin|sink|flush|pipe|plumb|tank\s*clean)/i.test(nm) ? "plumbing" : "electric";
+    }
+    return rawCat || "fish";
+  }
+
+  function mapAdminItemToCatalogItem(it) {
+    const basePrice = safeNum(it.pricePer500g ?? it.price, 0);
+    return {
+      id: it.id,
+      zone: it.zone || Z1,
+      shopId: it.shopId || "",
+      shopName: it.shopName || "",
+      cat: inferItemCategory(it),
+      name: it.name,
+      pricePer500g: basePrice,
+      inStock: it.inStock !== false && it.available !== false,
+      img: it.img || "",
+      busInfo: it.busInfo || ""
+    };
+  }
+
+  function isUserTyping() {
+    const el = document.activeElement;
+    if (!el) return false;
+    return ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName);
+  }
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(window._tt);
+    window._tt = setTimeout(() => { el.style.display = "none"; }, 2500);
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add("open"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+  async function rtdbPut(path, val) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      await fetch(`${RTDB_BASE}/${path}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(val),
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+    } catch (e) {}
+  }
+
+  async function rtdbGet(path) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      const res = await fetch(`${RTDB_BASE}/${path}.json`, { signal: controller.signal });
+      clearTimeout(timer);
+      if (!res.ok) return null;
+      const d = await res.json();
+      return d && !d.error ? d : null;
+    } catch (e) { return null; }
+  }
+
+  function mergeById(localArr, cloudArr, keyField = "id") {
+    const map = new Map();
+    if (Array.isArray(cloudArr)) {
+      cloudArr.forEach(item => {
+        if (item && typeof item === "object") {
+          map.set(String(item[keyField] || JSON.stringify(item)), item);
+        }
+      });
+    }
+    if (Array.isArray(localArr)) {
+      localArr.forEach(item => {
+        if (item && typeof item === "object") {
+          const k = String(item[keyField] || JSON.stringify(item));
+          map.set(k, { ...(map.get(k) || {}), ...item });
+        }
+      });
+    }
+    return Array.from(map.values());
+  }
+
+  async function pullCustomerCloud() {
+    if (isUserTyping()) return;
+    const session = getLockedSession();
+    const userCheckPromise = (session && session.email) ? rtdbGet(`users/${emailToKey(session.email)}`) : Promise.resolve(null);
+
+    const [ordersRaw, catalogRaw, itemsRaw, couponsRaw, adsRaw, zonesRaw, catsRaw, config, refEarnRaw, cloudUser] = await Promise.all([
+      rtdbGet("orders"), rtdbGet("catalog"), rtdbGet("items"), rtdbGet("coupons"), rtdbGet("ads"),
+      rtdbGet("zones"), rtdbGet("cats"), rtdbGet("config"), rtdbGet("refer_earnings"), userCheckPromise
+    ]);
+
+    if (cloudUser && cloudUser.blocked) {
+      localStorage.removeItem(AUTH_SESSION_KEY);
+      syncCustomerAuthUI();
+      setAuthMsg("🚫 ನಿಮ್ಮ ಖಾತೆ Admin ಕಡೆಯಿಂದ Block ಆಗಿದೆ.", "err");
+      return;
+    }
+
+    const orders = ordersRaw !== null ? normalizeArr(ordersRaw) : null;
+    const catalog = catalogRaw !== null ? normalizeArr(catalogRaw) : null;
+    const adminItems = itemsRaw !== null ? normalizeArr(itemsRaw) : null;
+    const coupons = couponsRaw !== null ? normalizeArr(couponsRaw) : null;
+    const ads = adsRaw !== null ? normalizeArr(adsRaw) : null;
+    const zones = zonesRaw !== null ? normalizeArr(zonesRaw) : null;
+    const refEarn = refEarnRaw !== null ? normalizeArr(refEarnRaw) : null;
+
+    if (Array.isArray(orders)) localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+
+    const combinedCatalog = [];
+    if (Array.isArray(catalog) && catalog.length) {
+      catalog.forEach(it => combinedCatalog.push(mapAdminItemToCatalogItem(it)));
+    }
+    if (Array.isArray(adminItems) && adminItems.length) {
+      adminItems.forEach(it => {
+        const mapped = mapAdminItemToCatalogItem(it);
+        const idx = combinedCatalog.findIndex(x => String(x.id) === String(mapped.id));
+        if (idx >= 0) combinedCatalog[idx] = { ...combinedCatalog[idx], ...mapped };
+        else combinedCatalog.unshift(mapped);
+      });
+    }
+    if (combinedCatalog.length) {
+      localStorage.setItem(CATALOG_KEY, JSON.stringify(combinedCatalog));
+    }
+
+    if (Array.isArray(coupons)) localStorage.setItem(COUPONS_KEY, JSON.stringify(coupons));
+    if (Array.isArray(ads)) localStorage.setItem(ADS_KEY, JSON.stringify(ads));
+    if (Array.isArray(zones) && zones.length) localStorage.setItem(ZONES_KEY, JSON.stringify(zones));
+    if (catsRaw !== null) {
+      const normCats = normalizeCatsList(catsRaw);
+      localStorage.setItem(CATS_KEY, JSON.stringify(normCats));
+    }
+    if (config && typeof config === "object") localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+    if (Array.isArray(refEarn)) localStorage.setItem(REFER_EARN_KEY, JSON.stringify(refEarn));
+
+    syncReferralsWithOrders();
+
+    const snap = JSON.stringify({ orders, combinedCatalog, coupons, ads, zones, catsRaw, config, refEarn });
+    if (snap !== lastSnapshot) {
+      lastSnapshot = snap;
+      applyHeaderTagline();
+      renderZones();
+      renderCats();
+      renderCatalog();
+      renderMediaAdSlider();
+      renderAvailableCouponChips();
+      if (document.getElementById("cartModal")?.classList.contains("open")) renderCartModal();
+      if (document.getElementById("accountModal")?.classList.contains("open")) {
+        renderMyOrdersHistory();
+        renderWalletAndWithdraws();
+        renderMyReferStatus();
+      }
+    }
+  }
+
+  function getConfig() {
+    try { return { ...DEFAULT_CONFIG, ...JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}") }; } catch (e) { return { ...DEFAULT_CONFIG }; }
+  }
+
+  function applyHeaderTagline() {
+    const cfg = getConfig();
+    const el = document.getElementById("headerTimeLine");
+    if (!el) return;
+    const txt = String(cfg.headerTagline || "").trim() || "Everything You Need. One App. • ನಮ್ಮ ಊರು, ನಮ್ಮ ಆ್ಯಪ್.";
+    el.textContent = txt;
+    el.style.display = "block";
+  }
+
+  function getZones() {
+    const raw = localStorage.getItem(ZONES_KEY);
+    if (!raw) { localStorage.setItem(ZONES_KEY, JSON.stringify(DEFAULT_ZONES)); return [...DEFAULT_ZONES]; }
+    try { const a = normalizeArr(JSON.parse(raw)); return a.length ? a : [...DEFAULT_ZONES]; } catch (e) { return [...DEFAULT_ZONES]; }
+  }
+
+  function getCats() {
+    const raw = localStorage.getItem(CATS_KEY);
+    if (!raw) {
+      const norm = normalizeCatsList(DEFAULT_CATS);
+      localStorage.setItem(CATS_KEY, JSON.stringify(norm));
+      return norm;
+    }
+    try {
+      const norm = normalizeCatsList(JSON.parse(raw));
+      return norm.length ? norm : normalizeCatsList(DEFAULT_CATS);
+    } catch (e) { return normalizeCatsList(DEFAULT_CATS); }
+  }
+
+  function getCatalog() {
+    const raw = localStorage.getItem(CATALOG_KEY);
+    if (!raw) { localStorage.setItem(CATALOG_KEY, JSON.stringify(DEFAULT_CATALOG)); return [...DEFAULT_CATALOG]; }
+    try {
+      const a = normalizeArr(JSON.parse(raw));
+      return a.length ? a.map(it => mapAdminItemToCatalogItem(it)) : [...DEFAULT_CATALOG];
+    } catch (e) { return [...DEFAULT_CATALOG]; }
+  }
+
+  function getCoupons() {
+    const raw = localStorage.getItem(COUPONS_KEY);
+    if (!raw) { localStorage.setItem(COUPONS_KEY, JSON.stringify(DEFAULT_COUPONS)); return [...DEFAULT_COUPONS]; }
+    try { const a = normalizeArr(JSON.parse(raw)); return a.length ? a : [...DEFAULT_COUPONS]; } catch (e) { return [...DEFAULT_COUPONS]; }
+  }
+
+  function getOrders() {
+    try { return normalizeArr(JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]")); } catch (e) { return []; }
+  }
+
+  function getProfile() {
+    try {
+      const sess = getLockedSession() || {};
+      const prof = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
+      return { ...prof, ...sess };
+    } catch (e) { return {}; }
+  }
+
+  function getOrCreateUserRefCode() {
+    const p = getProfile();
+    if (p.refCode) return p.refCode;
+    const digits = (p.phone || "").replace(/\D/g, "");
+    const suffix = digits.length >= 4 ? digits.slice(-4) : String(Math.floor(1000 + Math.random() * 9000));
+    return "KO-" + suffix;
+  }
+
+  function getReferEarnings() {
+    try { return normalizeArr(JSON.parse(localStorage.getItem(REFER_EARN_KEY) || "[]")); } catch (e) { return []; }
+  }
+
+  function saveReferEarnings(arr) {
+    localStorage.setItem(REFER_EARN_KEY, JSON.stringify(arr));
+    rtdbPut("refer_earnings", arr);
+  }
+
+  function syncReferralsWithOrders() {
+    const orders = getOrders();
+    const refs = getReferEarnings();
+    if (!refs.length) return;
+    let changed = false;
+
+    refs.forEach(r => {
+      if (!r || !r.orderId) return;
+      const ord = orders.find(o => o && o.id === r.orderId);
+      if (!ord) return;
+      const st = String(ord.status || "").toLowerCase();
+      if (st === "delivered" || st === "completed") {
+        if (r.status !== "Earned") {
+          r.status = "Earned";
+          r.earnedAt = new Date().toLocaleString();
+          changed = true;
+        }
+      } else if (st === "cancelled" || st === "canceled" || st === "rejected") {
+        if (r.status !== "Cancelled") {
+          r.status = "Cancelled";
+          changed = true;
+        }
+      }
+    });
+
+    if (changed) saveReferEarnings(refs);
+  }
+
+  function getUserWithdraws() {
+    try {
+      const a = normalizeArr(JSON.parse(localStorage.getItem(WITHDRAW_KEY) || "[]"));
+      if (a.length) return a;
+      return normalizeArr(JSON.parse(localStorage.getItem(LEGACY_WITHDRAW_KEY) || "[]"));
+    } catch (e) { return []; }
+  }
+
+  function loadProfileIntoForm() {
+    const p = getProfile();
+    const refCode = getOrCreateUserRefCode();
+    if (document.getElementById("profName")) document.getElementById("profName").value = p.name || "";
+    if (document.getElementById("profPhone")) document.getElementById("profPhone").value = p.phone || "";
+    if (document.getElementById("profEmail")) document.getElementById("profEmail").value = p.email || "";
+    if (document.getElementById("profHouse")) document.getElementById("profHouse").value = p.house || "";
+    if (document.getElementById("profAddr")) document.getElementById("profAddr").value = p.addr || "";
+    if (document.getElementById("myRefCodeDisplay")) document.getElementById("myRefCodeDisplay").textContent = refCode;
+
+    if (p.lat && p.lng) {
+      detectedGpsCoords = { lat: safeNum(p.lat), lng: safeNum(p.lng) };
+    }
+    const locEl = document.getElementById("profLocText");
+    if (locEl) {
+      if (p.lat && p.lng) {
+        locEl.innerHTML = `GPS: ${Number(p.lat).toFixed(5)}, ${Number(p.lng).toFixed(5)} • <a href="https://maps.google.com/?q=${p.lat},${p.lng}" target="_blank" rel="noopener noreferrer">Open Map</a>`;
+      } else {
+        locEl.textContent = "ಇನ್ನೂ GPS Location ಸೆಟ್ ಮಾಡಿಲ್ಲ";
+      }
+    }
+  }
+
+  async function saveUserProfile() {
+    const session = getLockedSession();
+    if (!session) return;
+    const name = (document.getElementById("profName").value || "").trim();
+    const house = (document.getElementById("profHouse").value || "").trim();
+    const addr = (document.getElementById("profAddr").value || "").trim();
+    if (!name || !addr) {
+      toast("ಹೆಸರು ಮತ್ತು ವಿಳಾಸ ನಮೂದಿಸಿ.");
+      return;
+    }
+    const prev = getProfile();
+    const refCode = prev.refCode || ("KO-" + session.phone.slice(-4));
+    const lat = detectedGpsCoords ? detectedGpsCoords.lat : (prev.lat || "");
+    const lng = detectedGpsCoords ? detectedGpsCoords.lng : (prev.lng || "");
+    const updated = { ...prev, name, house, addr, refCode, lat, lng, locked: true };
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(updated));
+    localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(updated));
+
+    if (session.email) {
+      const eKey = emailToKey(session.email);
+      const dbUser = (await rtdbGet(`users/${eKey}`)) || {};
+      await rtdbPut(`users/${eKey}`, { ...dbUser, name, house, addr, lat, lng });
+    }
+
+    syncCustomerAuthUI();
+    toast("Profile ಸೇವ್ ಆಗಿದೆ!");
+  }
+
+  function detectRealLocation(target) {
+    if (!navigator.geolocation) {
+      toast("ನಿಮ್ಮ ಬ್ರೌಸರ್ GPS ಬೆಂಬಲಿಸುವುದಿಲ್ಲ.");
+      return;
+    }
+    toast("📍 ನಿಮ್ಮ ನಿಜವಾದ GPS Location ಪಡೆಯಲಾಗುತ್ತಿದೆ...");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        detectedGpsCoords = { lat, lng };
+        const mapLink = `https://maps.google.com/?q=${lat},${lng}`;
+
+        if (target === "profile") {
+          document.getElementById("profLocText").innerHTML = `GPS: ${lat}, ${lng} • <a href="${mapLink}" target="_blank" rel="noopener noreferrer">Open Map</a>`;
+          const addrBox = document.getElementById("profAddr");
+          if (addrBox && !addrBox.value.trim()) {
+            addrBox.value = `GPS Location (${lat}, ${lng})`;
+          }
+          toast("📍 GPS Location ಸೆಟ್ ಆಗಿದೆ! Update Profile ಒತ್ತಿ.");
+        } else {
+          const cAddr = document.getElementById("cAddr");
+          if (cAddr && !cAddr.value.trim()) {
+            cAddr.value = `GPS: ${lat}, ${lng}`;
+          }
+          const st = document.getElementById("cartGpsStatus");
+          if (st) st.textContent = `✓ Live GPS Attached (${lat}, ${lng})`;
+          if (document.getElementById("cartModal")?.classList.contains("open")) renderCartModal();
+          toast("📍 Live GPS Location attach ಆಗಿದೆ!");
+        }
+      },
+      () => {
+        toast("Location Permission Allow ಮಾಡಿ.");
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  function openAccountModal(tab = "profile") {
+    syncReferralsWithOrders();
+    loadProfileIntoForm();
+    switchAccountTab(tab);
+    openModal("accountModal");
+    pullCustomerCloud();
+  }
+
+  function switchAccountTab(tab) {
+    ["profile", "orders", "earnings", "refer", "share"].forEach(t => {
+      document.getElementById("apane-" + t).style.display = t === tab ? "block" : "none";
+      document.getElementById("atab-" + t).classList.toggle("active", t === tab);
+    });
+    if (tab === "profile") loadProfileIntoForm();
+    if (tab === "orders") renderMyOrdersHistory();
+    if (tab === "earnings") renderWalletAndWithdraws();
+    if (tab === "refer") { loadProfileIntoForm(); renderMyReferStatus(); }
+  }
+
+  function renderMyOrdersHistory() {
+    const p = getProfile();
+    const myPhone = String(p.phone || "").replace(/\D/g, "");
+    const myEmail = String(p.email || "").toLowerCase();
+    const allOrders = getOrders().filter(Boolean);
+    const orders = allOrders.filter(o =>
+      (myPhone && String(o.phone || "").replace(/\D/g, "") === myPhone) ||
+      (myEmail && String(o.userEmail || "").toLowerCase() === myEmail)
+    );
+
+    const box = document.getElementById("myOrdersHistoryBox");
+    if (!orders.length) {
+      box.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ಇನ್ನೂ ಯಾವುದೇ ಆರ್ಡರ್‌ಗಳಿಲ್ಲ.</p>";
+      return;
+    }
+
+    const steps = ["Pending", "Accepted", "Ready for Pickup", "Out for Delivery", "Delivered"];
+    box.innerHTML = orders.map(o => {
+      const st = o.status || "Pending";
+      const idx = steps.indexOf(st);
+      const stepText = idx >= 0 ? `Step ${idx + 1}/5: ${st}` : st;
+      const otpCode = getOrderOtp(o);
+      const isDelivered = st === "Delivered";
+      return `
+        <div class="order-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+            <b>#${esc(o.id)} • ₹${safeNum(o.total, 0)}</b>
+            <span class="pill ${isDelivered ? "open" : ""}">${esc(stepText)}</span>
+          </div>
+          <div style="margin-top:4px;"><b>${esc(o.name)}</b> • ${esc(o.zone)}</div>
+          <small style="color:var(--muted); display:block;">${esc(o.paymentMethod || "COD")} • ${esc(o.createdAt || "")}${o.assignedRider ? ` • Rider: ${esc(o.assignedRider)}` : ""}</small>
+          <div style="margin-top:4px; font-size:0.8rem;">${(o.items || []).map(i => `${esc(i.name)} ×${safeNum(i.qty, 1)}`).join(", ")}</div>
+          ${!isDelivered ? `
+            <div class="otp-badge-box">
+              <span style="font-size:0.76rem; font-weight:800; color:#9a3412;">🔐 Delivery OTP (ರೈಡರ್‌ಗೆ ತಿಳಿಸಿ):</span>
+              <span class="otp-code-big">${esc(otpCode)}</span>
+            </div>
+          ` : `<div style="margin-top:6px; font-size:0.75rem; color:var(--success); font-weight:800;">✅ OTP Verified & Delivered ${o.deliveredAt ? "• " + esc(o.deliveredAt) : ""}</div>`}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function getEarnedAdCommission() {
+    const p = getProfile();
+    const myPhone = (p.phone || "").trim().toLowerCase();
+    const myName = (p.name || "").trim().toLowerCase();
+    let inq = [];
+    try { inq = normalizeArr(JSON.parse(localStorage.getItem(AD_INQ_KEY) || "[]")); } catch (e) {}
+    return inq.filter(q => {
+      if (!q || !q.refUser) return false;
+      const ref = String(q.refUser).toLowerCase();
+      return (myPhone && ref.includes(myPhone)) || (myName && ref.includes(myName));
+    }).reduce((s, q) => s + safeNum(q.commissionEarned, 200), 0);
+  }
+
+  function getEarnedReferBonus() {
+    const myCode = getOrCreateUserRefCode().toUpperCase();
+    return getReferEarnings()
+      .filter(r => r && String(r.referrerCode || "").toUpperCase() === myCode && r.status === "Earned")
+      .reduce((s, r) => s + safeNum(r.amount, REFER_BONUS_AMOUNT), 0);
+  }
+
+  function getPendingReferBonus() {
+    const myCode = getOrCreateUserRefCode().toUpperCase();
+    return getReferEarnings()
+      .filter(r => r && String(r.referrerCode || "").toUpperCase() === myCode && (!r.status || r.status === "Pending Order Delivery"))
+      .reduce((s, r) => s + safeNum(r.amount, REFER_BONUS_AMOUNT), 0);
+  }
+
+  function getTotalWithdrawnOrPending() {
+    const list = getUserWithdraws();
+    return list.filter(w => w && w.status !== "Rejected").reduce((s, w) => s + safeNum(w.amount, 0), 0);
+  }
+
+  function toggleWdFields() {
+    const m = document.getElementById("wdMethod").value;
+    document.getElementById("wdUpiBox").style.display = m === "UPI" ? "block" : "none";
+    document.getElementById("wdBankBox").style.display = m === "BANK" ? "block" : "none";
+  }
+
+  function renderWalletAndWithdraws() {
+    syncReferralsWithOrders();
+    const adComm = getEarnedAdCommission();
+    const refEarned = getEarnedReferBonus();
+    const refPending = getPendingReferBonus();
+    const totalEarned = adComm + refEarned;
+    const blockedOrPaid = getTotalWithdrawnOrPending();
+    const available = Math.max(0, totalEarned - blockedOrPaid);
+
+    document.getElementById("walletBalanceDisplay").textContent = "₹" + available;
+    document.getElementById("walletBreakdownSub").textContent = `Ad: ₹${adComm} • Refer (Delivered): ₹${refEarned} • Pending Refer: ₹${refPending} • Used/Paid: ₹${blockedOrPaid}`;
+
+    const list = getUserWithdraws();
+    const box = document.getElementById("myWithdrawListBox");
+    if (!list.length) {
+      box.innerHTML = "<small style='color:var(--muted);'>ಇನ್ನೂ ಯಾವುದೇ Withdrawal ವಿನಂತಿಗಳಿಲ್ಲ.</small>";
+    } else {
+      box.innerHTML = list.map(w => `
+        <div class="order-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b>₹${safeNum(w.amount, 0)} • ${esc(w.method || "UPI")}</b>
+            <span class="pill ${w.status === "Paid" ? "open" : ""}">${esc(w.status || "Sent via WhatsApp")}</span>
+          </div>
+          <small style="color:var(--muted); display:block; margin-top:3px;">${esc(w.destSummary || "")} • ${esc(w.createdAt || "")}</small>
+        </div>
+      `).join("");
+    }
+  }
+
+  async function submitWithdrawRequest() {
+    syncReferralsWithOrders();
+    const amt = Math.round(safeNum(document.getElementById("wdAmount").value, 0));
+    const method = document.getElementById("wdMethod").value;
+    const totalEarned = getEarnedAdCommission() + getEarnedReferBonus();
+    const available = Math.max(0, totalEarned - getTotalWithdrawnOrPending());
+
+    if (amt <= 0) { toast("ಸರಿಯಾದ Withdraw ಮೊತ್ತ (₹) ನಮೂದಿಸಿ."); return; }
+    if (amt > available) { toast(`Withdraw ಗೆ ಲಭ್ಯವಿರುವ ಹಣ ₹${available} ಮಾತ್ರ.`); return; }
+
+    let destSummary = "", details = {};
+    if (method === "UPI") {
+      const upiId = (document.getElementById("wdUpiId").value || "").trim();
+      if (!upiId || !upiId.includes("@")) { toast("ಸರಿಯಾದ UPI ID ನಮೂದಿಸಿ."); return; }
+      destSummary = `UPI: ${upiId}`;
+      details = { upiId };
+    } else {
+      const holder = (document.getElementById("wdAccHolder").value || "").trim();
+      const accNo = (document.getElementById("wdAccNo").value || "").trim();
+      const ifsc = (document.getElementById("wdIfsc").value || "").trim().toUpperCase();
+      if (!holder || !accNo || !ifsc) { toast("Account Holder, Account No ಮತ್ತು IFSC ಹಾಕಿ."); return; }
+      destSummary = `Bank: ${holder} (${accNo} / ${ifsc})`;
+      details = { holder, accNo, ifsc };
+    }
+
+    const p = getProfile();
+    const wdId = "WD-" + Math.floor(1000 + Math.random() * 9000);
+    const cloudWd = normalizeArr(await rtdbGet("user_withdraws"));
+    const list = mergeById(getUserWithdraws(), cloudWd, "id");
+    const entry = {
+      id: wdId,
+      userName: p.name || "Customer",
+      userPhone: p.phone || "",
+      userEmail: p.email || "",
+      amount: amt,
+      method,
+      destSummary,
+      details,
+      status: "Pending",
+      createdAt: new Date().toLocaleString()
+    };
+    list.unshift(entry);
+    localStorage.setItem(WITHDRAW_KEY, JSON.stringify(list));
+    localStorage.setItem(LEGACY_WITHDRAW_KEY, JSON.stringify(list));
+    await rtdbPut("user_withdraws", list);
+    document.getElementById("wdAmount").value = "";
+    renderWalletAndWithdraws();
+
+    const waText = `ನಮಸ್ಕಾರ, KundaOne Customer Withdraw ವಿನಂತಿ:\nID: ${wdId}\nಹೆಸರು: ${entry.userName}\nಫೋನ್: ${entry.userPhone || "-"}\nಮೊತ್ತ: ₹${amt}\nವಿಧಾನ: ${destSummary}`;
+    toast(`₹${amt} — WhatsApp ತೆರೆಯಲಾಗುತ್ತಿದೆ!`);
+    openWhatsAppDirect(waText);
+  }
+
+  function renderMyReferStatus() {
+    syncReferralsWithOrders();
+    const myCode = getOrCreateUserRefCode().toUpperCase();
+    const mine = getReferEarnings().filter(r => r && String(r.referrerCode || "").toUpperCase() === myCode);
+    const box = document.getElementById("myReferStatusListBox");
+    if (!box) return;
+    if (!mine.length) {
+      box.innerHTML = "<small style='color:var(--muted);'>ಇನ್ನೂ ನಿಮ್ಮ ಕೋಡ್ ಬಳಸಿ ಯಾವುದೇ ಆರ್ಡರ್ ಆಗಿಲ್ಲ.</small>";
+      return;
+    }
+    box.innerHTML = mine.map(r => {
+      const isEarned = r.status === "Earned";
+      return `
+        <div class="order-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b>+₹${safeNum(r.amount, REFER_BONUS_AMOUNT)} • Order #${esc(r.orderId)}</b>
+            <span class="pill ${isEarned ? "open" : ""}">${esc(r.status || "Pending Order Delivery")}</span>
+          </div>
+          <small style="color:var(--muted); display:block; margin-top:2px;">Friend: ${esc(r.friendName || "Customer")} • ${esc(r.createdAt || "")}</small>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function shareReferWhatsApp() {
+    const code = getOrCreateUserRefCode();
+    const txt = `🛍️ *KundaOne* (Everything You Need. One App.) ನಲ್ಲಿ ಆರ್ಡರ್ ಮಾಡಿ! Cart ನಲ್ಲಿ ನನ್ನ Referral Code *${code}* ಬಳಸಿ: ${window.location.href}`;
+    window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener,noreferrer");
+  }
+
+  function copyReferCode() {
+    const code = getOrCreateUserRefCode();
+    if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+    toast("Referral Code Copy ಆಗಿದೆ: " + code);
+  }
+
+  function shareAppWhatsApp() {
+    const txt = "🛍️ *KundaOne* — Everything You Need. One App. (ನಮ್ಮ ಊರು, ನಮ್ಮ ಆ್ಯಪ್.): " + window.location.href;
+    window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener,noreferrer");
+  }
+
+  function copyAppLink() {
+    if (navigator.clipboard) navigator.clipboard.writeText(window.location.href).catch(() => {});
+    toast("KundaOne App Link Copy ಆಗಿದೆ!");
+  }
+
+  async function submitAdInquiry() {
+    const refUser = (document.getElementById("inqRefUser").value || "").trim();
+    const biz = (document.getElementById("inqBizName").value || "").trim();
+    const offer = (document.getElementById("inqOfferText").value || "").trim();
+    const phone = (document.getElementById("inqPhone").value || "").trim();
+    if (!refUser || !biz || !/^[6-9][0-9]{9}$/.test(phone)) {
+      toast("ನಿಮ್ಮ ಹೆಸರು/ಮೊಬೈಲ್, ಬ್ಯುಸಿನೆಸ್ ಹೆಸರು ಮತ್ತು 10 ಅಂಕಿಯ ಫೋನ್ ನಂಬರ್ ಹಾಕಿ.");
+      return;
+    }
+
+    const leadId = "INQ-" + Math.floor(1000 + Math.random() * 9000);
+    const cloudInq = normalizeArr(await rtdbGet("ad_inquiries"));
+    let localInq = [];
+    try { localInq = normalizeArr(JSON.parse(localStorage.getItem(AD_INQ_KEY) || "[]")); } catch (e) {}
+    const mergedInq = mergeById(localInq, cloudInq, "id");
+
+    mergedInq.unshift({
+      id: leadId,
+      refUser, biz, offer, phone,
+      commissionEarned: 200,
+      status: "Sent via WhatsApp",
+      createdAt: new Date().toLocaleString()
+    });
+    localStorage.setItem(AD_INQ_KEY, JSON.stringify(mergedInq));
+    await rtdbPut("ad_inquiries", mergedInq);
+
+    const waText = `ನಮಸ್ಕಾರ, KundaOne ಹೊಸ Ad Enquiry ಬಂದಿದೆ.\nID: ${leadId}\nRef (ಹೆಸರು/ಫೋನ್): ${refUser}\nಅಂಗಡಿ / ಬ್ಯುಸಿನೆಸ್: ${biz}\nOffer / Ad ವಿವರ: ${offer || "-"}\nಬ್ಯುಸಿನೆಸ್ ಫೋನ್: ${phone}\nCommission: +₹200`;
+
+    document.getElementById("inqBizName").value = "";
+    document.getElementById("inqOfferText").value = "";
+    document.getElementById("inqPhone").value = "";
+    closeModal("adInquiryModal");
+    toast("Ad Enquiry — WhatsApp ತೆರೆಯಲಾಗುತ್ತಿದೆ!");
+    openWhatsAppDirect(waText);
+  }
+
+  function renderMediaAdSlider() {
+    let ads = [];
+    try { ads = normalizeArr(JSON.parse(localStorage.getItem(ADS_KEY) || "[]")); } catch (e) {}
+    const activeAds = (ads.length ? ads : DEFAULT_MEDIA_ADS).filter(a => a && a.active !== false && isSafeUrl(a.src));
+    const track = document.getElementById("adSlidesTrack");
+    const dots = document.getElementById("adDotsBox");
+    if (!track || !dots) return;
+
+    if (!activeAds.length) {
+      track.innerHTML = `<div class="ad-slide" style="color:white; font-weight:800;">🛍️ KundaOne — Everything You Need. One App.</div>`;
+      dots.innerHTML = "";
+      return;
+    }
+    if (adSlideIndex >= activeAds.length) adSlideIndex = 0;
+
+    track.innerHTML = activeAds.map(ad => {
+      const badgeText = ad.type === "video" ? "VIDEO AD" : "AD";
+      const mediaHtml = ad.type === "video"
+        ? `<video src="${esc(ad.src)}" muted autoplay loop playsinline preload="metadata"></video>`
+        : `<img src="${esc(ad.src)}" alt="Ad">`;
+      return `<div class="ad-slide"><span class="ad-badge-corner">${badgeText}</span>${mediaHtml}</div>`;
+    }).join("");
+
+    dots.innerHTML = activeAds.map((_, idx) => `<button type="button" class="ad-dot ${idx === adSlideIndex ? "active" : ""}" onclick="goToAdSlide(${idx})"></button>`).join("");
+    track.style.transform = `translateX(-${adSlideIndex * 100}%)`;
+    scheduleNextAdSlide(activeAds);
+  }
+
+  function scheduleNextAdSlide(activeAds) {
+    clearTimeout(adTimer);
+    if (!activeAds || activeAds.length <= 1) return;
+    const currentAd = activeAds[adSlideIndex] || activeAds[0];
+    const sec = Math.max(2, safeNum(currentAd.durationSec, 4));
+    adTimer = setTimeout(() => {
+      adSlideIndex = (adSlideIndex + 1) % activeAds.length;
+      renderMediaAdSlider();
+    }, sec * 1000);
+  }
+
+  function goToAdSlide(idx) {
+    adSlideIndex = idx;
+    renderMediaAdSlider();
+  }
+
+  function renderZones() {
+    const zones = getZones();
+    const sel = document.getElementById("zoneSelect");
+    const prev = sel.value;
+    sel.innerHTML = zones.map(z => `<option value="${esc(z)}">${esc(z)}</option>`).join("");
+    if (prev && zones.includes(prev)) sel.value = prev;
+  }
+
+  function renderCats() {
+    const cats = getCats();
+    const box = document.getElementById("catGridBox");
+    box.innerHTML = cats.map(c => {
+      const isLive = c.live !== false;
+      const isAct = activeCat === c.key;
+      return `
+        <button type="button" class="cat-btn ${isAct ? "active" : ""} ${isLive ? "" : "soon"}" onclick="selectCategory('${esc(c.key)}', ${isLive})">
+          ${isLive ? "" : `<span class="badge-soon">SOON</span>`}
+          <span class="ico">${esc(c.icon)}</span>${esc(c.label)}
+        </button>
+      `;
+    }).join("");
+  }
+
+  function selectCategory(key, isLive) {
+    if (!isLive) { toast("ಈ ವಿಭಾಗ ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ (Coming Soon)!"); return; }
+    activeCat = key;
+    renderCats();
+    renderCatalog();
+  }
+
+  function getItemUnitPrice(item, packs) {
+    const p = Math.max(1, safeNum(packs, 1));
+    const base = safeNum(item.pricePer500g, 0);
+    return isServiceCat(item.cat) ? base : base * p;
+  }
+
+  function renderCatalog() {
+    const zone = document.getElementById("zoneSelect").value;
+    const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+    const cats = getCats();
+    const catObj = cats.find(c => c.key === activeCat) || { label: activeCat };
+
+    document.getElementById("catHeading").textContent = `${catObj.label} (${zone})`;
+
+    const items = getCatalog().filter(i => {
+      if (!i) return false;
+      const itemCat = inferItemCategory(i);
+      if (itemCat !== activeCat) return false;
+      if (q) return String(i.name || "").toLowerCase().includes(q) || String(i.zone || "").toLowerCase().includes(q);
+      return i.zone === zone;
+    });
+
+    const listBox = document.getElementById("catalogList");
+    if (!items.length) {
+      listBox.innerHTML = `<div class="card"><p style="color:var(--muted);">ಈ ಝೋನ್‌ನಲ್ಲಿ ಈ ವಿಭಾಗದ ಐಟಂ / ಮಾಹಿತಿ ಸದ್ಯಕ್ಕೆ ಇಲ್ಲ.</p></div>`;
+      return;
+    }
+
+    listBox.innerHTML = items.map(it => {
+      const itemCat = inferItemCategory(it);
+      if (itemCat === "bus") {
+        return `
+          <div class="prod-card">
+            <div class="prod-img-wrap">🚌</div>
+            <div class="prod-body">
+              <h3>${esc(it.name)}</h3>
+              <p style="font-size:0.86rem; color:var(--primary); font-weight:700; margin-top:6px;">🕒 ${esc(it.busInfo || "ಬಸ್ ಸಮಯ ಮಾಹಿತಿ ಶೀಘ್ರದಲ್ಲೇ ಅಪ್‌ಡೇಟ್ ಆಗಲಿದೆ.")}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      const isW = isWeightBasedCat(itemCat);
+      const isP = isPacketCat(itemCat);
+      const hasCut = isCutPieceCat(itemCat);
+      const unitSuffix = getUnitShortSuffix(itemCat);
+      const inStock = it.inStock !== false;
+
+      const mediaHtml = isSafeUrl(it.img)
+        ? `<img src="${esc(it.img)}" alt="${esc(it.name)}">`
+        : (itemCat === "electric" ? "⚡" : itemCat === "plumbing" ? "🚰" : itemCat === "climber" ? "🌴" : itemCat === "grass_cutting" ? "🌿" : itemCat === "dairy" ? "🥛" : itemCat === "home_products" ? "🫙" : "🐟");
+
+      const initPrice = getItemUnitPrice(it, 1);
+
+      const qtyControlHtml = isW
+        ? `
+          <div class="wt-pills" id="wt_${esc(it.id)}">
+            <button type="button" class="wt-pill active" data-packs="1" onclick="setPack('${esc(it.id)}', 1, ${safeNum(it.pricePer500g, 0)}, this, false)">500g</button>
+            <button type="button" class="wt-pill" data-packs="2" onclick="setPack('${esc(it.id)}', 2, ${safeNum(it.pricePer500g, 0)}, this, false)">1 kg</button>
+            <button type="button" class="wt-pill" data-packs="4" onclick="setPack('${esc(it.id)}', 4, ${safeNum(it.pricePer500g, 0)}, this, false)">2 kg</button>
+          </div>
+          <div class="cut-row ${hasCut ? "" : "no-cut"}" style="margin-top:8px;">
+            ${hasCut ? `
+              <select id="cut_${esc(it.id)}">
+                <option value="ಸಾಧಾರಣ ಕಟ್ (Regular Cut)">ಸಾಧಾರಣ ಕಟ್</option>
+                <option value="ಸಾರು ಪೀಸ್ (Curry Cut)">ಸಾರು ಪೀಸ್</option>
+                <option value="ಫ್ರೈ ಪೀಸ್ (Fry Cut)">ಫ್ರೈ ಪೀಸ್</option>
+                <option value="ಕ್ಲೀನ್ ಮಾತ್ರ (Whole Cleaned)">ಕ್ಲೀನ್ ಮಾತ್ರ</option>
+              </select>
+            ` : `<span style="font-size:0.76rem; color:var(--muted); font-weight:700;">ತೂಕ ಆಯ್ಕೆ ಮಾಡಿ (500g / 1kg / Custom):</span>`}
+            <div class="kg-stepper">
+              <button type="button" class="step-btn" onclick="stepPack('${esc(it.id)}', -1, ${safeNum(it.pricePer500g, 0)}, false)">−</button>
+              <span class="step-val" id="step_${esc(it.id)}">${formatWeightLabel(1)}</span>
+              <button type="button" class="step-btn" onclick="stepPack('${esc(it.id)}', 1, ${safeNum(it.pricePer500g, 0)}, false)">+</button>
+            </div>
+          </div>
+        `
+        : isP
+          ? `
+            <div class="cut-row no-cut" style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:0.78rem; color:var(--muted); font-weight:700;">Packet ಸಂಖ್ಯೆ ಆಯ್ಕೆ ಮಾಡಿ:</span>
+              <div class="kg-stepper">
+                <button type="button" class="step-btn" onclick="stepPack('${esc(it.id)}', -1, ${safeNum(it.pricePer500g, 0)}, true)">−</button>
+                <span class="step-val" id="step_${esc(it.id)}">1 Packet</span>
+                <button type="button" class="step-btn" onclick="stepPack('${esc(it.id)}', 1, ${safeNum(it.pricePer500g, 0)}, true)">+</button>
+              </div>
+            </div>
+          `
+          : `
+            <div style="margin-top:8px; font-size:0.76rem; color:var(--primary); font-weight:700;">
+              🛠️ ನೇರ ಸೇವೆ ಬುಕಿಂಗ್ (1 Service Rate)
+            </div>
+          `;
+
+      return `
+        <div class="prod-card ${inStock ? "" : "oos"}">
+          <div class="prod-img-wrap">${mediaHtml}</div>
+          <div class="prod-body">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <h3>${esc(it.name)}</h3>
+              <span class="pill ${inStock ? "open" : "closed"}">${inStock ? "In Stock" : "Out of Stock"}</span>
+            </div>
+            <small style="color:var(--muted);">₹${safeNum(it.pricePer500g, 0)} ${esc(unitSuffix)}</small>
+            ${qtyControlHtml}
+            <div class="price-bar">
+              <span class="price-now" id="pr_${esc(it.id)}">₹${initPrice}</span>
+              <button type="button" class="btn btn-sm" ${inStock ? "" : "disabled"} onclick="addToCart('${esc(it.id)}')">${inStock ? "+ Add to Cart" : "Out of Stock"}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function syncPackUI(id, packs, price500, isPacket) {
+    const p = Math.max(1, packs);
+    const stepEl = document.getElementById("step_" + id);
+    if (stepEl) stepEl.textContent = isPacket ? `${p} Packet` : formatWeightLabel(p);
+    const prEl = document.getElementById("pr_" + id);
+    if (prEl) prEl.textContent = "₹" + (safeNum(price500, 0) * p);
+    const wrap = document.getElementById("wt_" + id);
+    if (wrap) {
+      wrap.querySelectorAll(".wt-pill").forEach(b => {
+        b.classList.toggle("active", Number(b.getAttribute("data-packs")) === p);
+      });
+    }
+  }
+
+  function setPack(id, packs, price500, btn, isPacket) {
+    const wrap = document.getElementById("wt_" + id);
+    if (wrap) wrap.querySelectorAll(".wt-pill").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    syncPackUI(id, packs, price500, isPacket);
+  }
+
+  function stepPack(id, delta, price500, isPacket) {
+    const stepEl = document.getElementById("step_" + id);
+    const currentPacks = stepEl ? Math.max(1, parseInt((stepEl.textContent.match(/\((\d+)\)/) || stepEl.textContent.match(/^(\d+)/) || ["1", "1"])[1], 10) || 1) : 1;
+    syncPackUI(id, Math.max(1, currentPacks + delta), price500, isPacket);
+  }
+
+  function addToCart(id) {
+    if (!getLockedSession()) { syncCustomerAuthUI(); return; }
+    const item = getCatalog().find(i => i && i.id === id);
+    if (!item || item.inStock === false) { toast("ಈ ಐಟಂ ಸದ್ಯಕ್ಕೆ Stock ಇಲ್ಲ."); return; }
+
+    const itemCat = inferItemCategory(item);
+    const isW = isWeightBasedCat(itemCat);
+    const isP = isPacketCat(itemCat);
+    const isS = isServiceCat(itemCat);
+
+    let packs = 1;
+    let wtText = isS ? "1 Service" : isP ? "1 Packet" : formatWeightLabel(1);
+    let unitPrice = safeNum(item.pricePer500g, 0);
+
+    if (isW || isP) {
+      const stepEl = document.getElementById("step_" + id);
+      packs = stepEl ? Math.max(1, parseInt((stepEl.textContent.match(/\((\d+)\)/) || stepEl.textContent.match(/^(\d+)/) || ["1", "1"])[1], 10) || 1) : 1;
+      wtText = isP ? `${packs} Packet` : formatWeightLabel(packs);
+      unitPrice = safeNum(item.pricePer500g, 0) * packs;
+    }
+
+    const cutEl = document.getElementById("cut_" + id);
+    const cut = isCutPieceCat(itemCat) && cutEl ? cutEl.value : (isS ? "Service" : isP ? "Packet" : "Standard");
+    cart.push({ id: item.id, name: item.name, cat: itemCat, shopId: item.shopId || "", wt: wtText, cut, qty: packs, price: unitPrice });
+    updateCartBar();
+    toast(`${item.name} (${wtText}) Cart ಗೆ ಸೇರಿದೆ!`);
+  }
+
+  function updateCartBar() {
+    const bar = document.getElementById("cartBar");
+    if (!cart.length) { bar.style.display = "none"; return; }
+    bar.style.display = "flex";
+    const sum = cart.reduce((s, i) => s + safeNum(i.price, 0), 0);
+    document.getElementById("cartSummaryText").textContent = `${cart.length} Items`;
+    document.getElementById("cartPayText").textContent = "₹" + sum;
+  }
+
+  function renderAvailableCouponChips() {
+    const chipBox = document.getElementById("availableCouponChips");
+    if (!chipBox) return;
+    const activeCoupons = getCoupons().filter(c => c && c.active !== false);
+    if (!activeCoupons.length) { chipBox.innerHTML = ""; return; }
+    chipBox.innerHTML = activeCoupons.map(c => {
+      const tag = c.type === "percent" ? `${c.code} (${safeNum(c.value, 0)}% OFF)` : `${c.code} (₹${safeNum(c.value, 0)} OFF)`;
+      return `<button type="button" class="coupon-code-chip" onclick="quickSelectCoupon('${esc(c.code)}')">${esc(tag)}</button>`;
+    }).join("");
+  }
+
+  function quickSelectCoupon(code) {
+    const inp = document.getElementById("couponCodeInput");
+    if (inp) inp.value = code;
+    applyCouponCode();
+  }
+
+  function applyCouponCode() {
+    const raw = (document.getElementById("couponCodeInput").value || "").trim().toUpperCase();
+    const msgEl = document.getElementById("couponStatusMsg");
+    if (!raw) { appliedCoupon = null; msgEl.textContent = ""; renderCartModal(); return; }
+    const found = getCoupons().find(c => c && c.active !== false && String(c.code || "").toUpperCase() === raw);
+    if (!found) {
+      appliedCoupon = null;
+      msgEl.style.color = "var(--danger)";
+      msgEl.textContent = "❌ ಮಾನ್ಯವಾದ ಅಥವಾ Active Coupon Code ಅಲ್ಲ.";
+      renderCartModal();
+      return;
+    }
+    appliedCoupon = found;
+    msgEl.style.color = "var(--success)";
+    msgEl.textContent = `✓ Coupon '${found.code}' Apply ಆಗಿದೆ!`;
+    renderCartModal();
+  }
+
+  function computeBill(itemsList) {
+    const cfg = getConfig();
+    const itemTotal = itemsList.reduce((s, i) => s + safeNum(i.price, 0), 0);
+    const hasProducts = itemsList.some(i => !isServiceCat(i.cat));
+    const hasServices = itemsList.some(i => isServiceCat(i.cat));
+
+    let delivery = 0;
+    if (hasProducts) {
+      delivery = (cfg.freeDeliveryAbove > 0 && itemTotal >= cfg.freeDeliveryAbove) ? 0 : safeNum(cfg.deliveryCharge, 25);
+    }
+    const serviceVisit = hasServices ? safeNum(cfg.serviceVisitCharge, 50) : 0;
+    const packing = hasProducts ? safeNum(cfg.packingCharge, 15) : 0;
+    const extraAddon = hasProducts ? safeNum(cfg.extraAddonCharge, 10) : 0;
+
+    let discount = 0;
+    if (appliedCoupon && itemTotal > 0) {
+      if (itemTotal >= safeNum(appliedCoupon.minOrder, 0)) {
+        if (appliedCoupon.type === "percent") discount = Math.round((itemTotal * safeNum(appliedCoupon.value, 0)) / 100);
+        else discount = Math.min(itemTotal, safeNum(appliedCoupon.value, 0));
+      }
+    }
+
+    const grandTotal = Math.max(0, itemTotal + delivery + serviceVisit + packing + extraAddon - discount);
+    return { itemTotal, delivery, serviceVisit, packing, extraAddon, extraLabel: cfg.extraAddonLabel || "Extra Add-on", discount, grandTotal, hasServices };
+  }
+
+  function openCartModal() {
+    const session = getLockedSession();
+    if (!session) { syncCustomerAuthUI(); return; }
+    const p = getProfile();
+    document.getElementById("cName").value = p.name || session.name || "";
+    document.getElementById("cPhone").value = session.phone || p.phone || "";
+    if (!document.getElementById("cHouse").value && p.house) document.getElementById("cHouse").value = p.house;
+    if (!document.getElementById("cAddr").value && (p.addr || session.addr)) document.getElementById("cAddr").value = p.addr || session.addr;
+    if ((p.lat || session.lat) && (p.lng || session.lng) && !detectedGpsCoords) {
+      detectedGpsCoords = { lat: safeNum(p.lat || session.lat), lng: safeNum(p.lng || session.lng) };
+    }
+    if (detectedGpsCoords) {
+      document.getElementById("cartGpsStatus").textContent = `✓ Verified GPS Attached (${detectedGpsCoords.lat}, ${detectedGpsCoords.lng})`;
+    }
+    renderAvailableCouponChips();
+    renderCartModal();
+    openModal("cartModal");
+  }
+
+  function renderCartModal() {
+    const linesBox = document.getElementById("cartLines");
+    linesBox.innerHTML = !cart.length
+      ? "<p style='color:var(--muted);'>Cart ಖಾಲಿಯಾಗಿದೆ.</p>"
+      : cart.map((c, idx) => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid #f1f5f9; font-size:0.86rem;">
+            <div><b>${esc(c.name)}</b> <small style="color:var(--muted);">(${esc(c.wt)} • ${esc(c.cut)})</small></div>
+            <div><b>₹${safeNum(c.price, 0)}</b> <button type="button" class="btn btn-sm btn-danger" onclick="removeCartItem(${idx})">✕</button></div>
+          </div>
+        `).join("");
+
+    const b = computeBill(cart);
+    const zone = document.getElementById("zoneSelect")?.value || Z1;
+    const estKm = computeZoneDistanceKm(zone, detectedGpsCoords);
+
+    document.getElementById("billBreakup").innerHTML = `
+      <div class="bill-line"><span>Items / Services Total</span><span>₹${b.itemTotal}</span></div>
+      <div class="bill-line"><span>Delivery Charge (Est. ${estKm} km)</span><span>${b.delivery === 0 ? "FREE" : "₹" + b.delivery}</span></div>
+      ${b.serviceVisit > 0 ? `<div class="bill-line"><span>Service Visit Charge</span><span>₹${b.serviceVisit}</span></div>` : ""}
+      <div class="bill-line"><span>Packing Charge</span><span>₹${b.packing}</span></div>
+      <div class="bill-line"><span>${esc(b.extraLabel)}</span><span>₹${b.extraAddon}</span></div>
+      ${b.discount > 0 ? `<div class="bill-line" style="color:var(--success); font-weight:700;"><span>Coupon Discount (${esc(appliedCoupon.code)})</span><span>-₹${b.discount}</span></div>` : ""}
+      <div class="bill-total"><span>Grand Total</span><span>₹${b.grandTotal}</span></div>
+    `;
+    document.getElementById("serviceMaterialNote").style.display = b.hasServices ? "block" : "none";
+  }
+
+  function removeCartItem(idx) {
+    cart.splice(idx, 1);
+    updateCartBar();
+    renderCartModal();
+    if (!cart.length) closeModal("cartModal");
+  }
+
+  async function finalizeOrderPlacement(orderObj) {
+    const cloudOrders = normalizeArr(await rtdbGet("orders"));
+    const mergedOrders = mergeById(getOrders(), [orderObj, ...cloudOrders], "id");
+    mergedOrders.sort((a, b) => safeNum(b.createdTs, 0) - safeNum(a.createdTs, 0));
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(mergedOrders));
+    await rtdbPut("orders", mergedOrders);
+    localStorage.setItem(LAST_ORDER_TS_KEY, String(Date.now()));
+
+    const friendCode = (document.getElementById("cFriendRefCode")?.value || "").trim().toUpperCase();
+    const myOwnCode = getOrCreateUserRefCode().toUpperCase();
+    if (friendCode && friendCode !== myOwnCode) {
+      const cloudRefs = normalizeArr(await rtdbGet("refer_earnings"));
+      const refs = mergeById(getReferEarnings(), cloudRefs, "orderId");
+      if (!refs.some(r => r && r.orderId === orderObj.id)) {
+        refs.unshift({
+          id: "REF_" + orderObj.id,
+          orderId: orderObj.id,
+          referrerCode: friendCode,
+          friendName: orderObj.name,
+          friendPhone: orderObj.phone,
+          amount: REFER_BONUS_AMOUNT,
+          status: "Pending Order Delivery",
+          createdAt: new Date().toLocaleString()
+        });
+        saveReferEarnings(refs);
+      }
+    }
+
+    cart = [];
+    appliedCoupon = null;
+    if (document.getElementById("couponCodeInput")) document.getElementById("couponCodeInput").value = "";
+    if (document.getElementById("couponStatusMsg")) document.getElementById("couponStatusMsg").textContent = "";
+    updateCartBar();
+    closeModal("cartModal");
+    toast(`✅ ಆರ್ಡರ್ #${orderObj.id} Confirm ಆಗಿದೆ! Delivery OTP: ${orderObj.deliveryOtp}`);
+  }
+
+  async function submitOrder() {
+    if (!cart.length) return;
+    const session = getLockedSession();
+    if (!session) {
+      syncCustomerAuthUI();
+      toast("🔒 ಆರ್ಡರ್ ಮಾಡಲು ಮೊದಲು Login ಆಗಬೇಕು.");
+      return;
+    }
+
+    const lastTs = safeNum(localStorage.getItem(LAST_ORDER_TS_KEY), 0);
+    if (lastTs && (Date.now() - lastTs) < 180000) {
+      const waitSec = Math.ceil((180000 - (Date.now() - lastTs)) / 1000);
+      toast(`⏳ ಸುರಕ್ಷತಾ ನಿಯಮ: ಮುಂದಿನ ಆರ್ಡರ್‌ಗೆ ${waitSec} ಸೆಕೆಂಡ್ ಕಾಯಿರಿ.`);
+      return;
+    }
+
+    const name = (document.getElementById("cName").value || "").trim();
+    const phone = session.phone;
+    const house = (document.getElementById("cHouse").value || "").trim();
+    const rawAddr = (document.getElementById("cAddr").value || "").trim();
+    const note = (document.getElementById("cNote").value || "").trim();
+
+    if (!name || !/^[6-9][0-9]{9}$/.test(phone) || !rawAddr) {
+      toast("ಹೆಸರು, Verified ಮೊಬೈಲ್ ನಂಬರ್ ಮತ್ತು ವಿಳಾಸ ನಮೂದಿಸಿ.");
+      return;
+    }
+    if (!detectedGpsCoords) {
+      toast("📍 ನಿಖರ ಡೆಲಿವರಿಗಾಗಿ 'Refresh Live GPS' ಒತ್ತಿ.");
+      return;
+    }
+
+    const addr = house ? `${house}, ${rawAddr}` : rawAddr;
+    const prevP = getProfile();
+    const updatedSession = {
+      ...prevP,
+      ...session,
+      name,
+      house,
+      addr: rawAddr,
+      lat: detectedGpsCoords.lat,
+      lng: detectedGpsCoords.lng,
+      locked: true
+    };
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(updatedSession));
+    localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(updatedSession));
+
+    const zone = document.getElementById("zoneSelect").value;
+    const b = computeBill(cart);
+    const payEl = document.querySelector('input[name="userPayMethod"]:checked');
+    const payMethod = payEl ? payEl.value : "COD";
+    const nowTs = Date.now();
+    const orderId = "KO" + String(nowTs).slice(-4);
+    const deliveryOtp = generateDeliveryOtp();
+    const distanceKm = computeZoneDistanceKm(zone, detectedGpsCoords);
+    const primaryCat = cart[0]?.cat || activeCat;
+
+    const baseOrder = {
+      id: orderId,
+      deliveryOtp,
+      otpVerified: false,
+      userUid: session.uid,
+      userEmail: session.email,
+      verifiedAccount: true,
+      name, phone, zone, addr, note,
+      cat: primaryCat,
+      lat: detectedGpsCoords.lat,
+      lng: detectedGpsCoords.lng,
+      distanceKm,
+      items: [...cart],
+      itemTotal: b.itemTotal,
+      deliveryCharge: b.delivery,
+      serviceVisitCharge: b.serviceVisit,
+      packingCharge: b.packing,
+      extraAddonCharge: b.extraAddon,
+      couponCode: appliedCoupon ? appliedCoupon.code : "",
+      discount: b.discount,
+      total: b.grandTotal,
+      paymentMethod: payMethod,
+      paymentStatus: payMethod === "COD" ? "Cash on Delivery" : "Pending Online Payment",
+      razorpayAccountId: RAZORPAY_ACCOUNT_ID,
+      razorpayMerchantId: RAZORPAY_MERCHANT_ID,
+      assignedRider: null,
+      status: "Pending",
+      createdTs: nowTs,
+      createdAt: new Date().toLocaleString()
+    };
+
+    if (payMethod === "COD") {
+      await finalizeOrderPlacement(baseOrder);
+      return;
+    }
+
+    if (typeof Razorpay === "undefined" || !isSafeUrl("https://checkout.razorpay.com/v1/checkout.js")) {
+      toast("Razorpay Checkout ಲೋಡ್ ಆಗಿಲ್ಲ — COD ಆಯ್ಕೆ ಮಾಡಿ.");
+      return;
+    }
+
+    try {
+      const rzp = new Razorpay({
+        key: RAZORPAY_API_KEY_ID,
+        amount: Math.max(100, Math.round(b.grandTotal * 100)),
+        currency: "INR",
+        name: "KundaOne",
+        description: `Order #${orderId} (${zone})`,
+        prefill: { name, contact: phone, email: session.email },
+        notes: { orderId, zone, merchantId: RAZORPAY_MERCHANT_ID, userUid: session.uid },
+        theme: { color: "#0b2545" },
+        handler: async function (response) {
+          baseOrder.paymentStatus = "Paid Online";
+          baseOrder.razorpayPaymentId = response.razorpay_payment_id || "";
+          await finalizeOrderPlacement(baseOrder);
+        },
+        modal: {
+          ondismiss: function () {
+            toast("Online Payment ರದ್ದುಗೊಂಡಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ COD ಆಯ್ಕೆ ಮಾಡಿ.");
+          }
+        }
+      });
+      rzp.on("payment.failed", function () {
+        toast("Payment ವಿಫಲವಾಗಿದೆ. COD ಆಯ್ಕೆ ಮಾಡಿ ಆರ್ಡರ್ ಮಾಡಬಹುದು.");
+      });
+      rzp.open();
+    } catch (e) {
+      toast("Razorpay open ಮಾಡುವಲ್ಲಿ ಸಮಸ್ಯೆ — COD ಆಯ್ಕೆ ಮಾಡಿ.");
+    }
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  window.addEventListener("error", () => {});
+  window.addEventListener("unhandledrejection", () => {});
+  syncCustomerAuthUI();
+  applyHeaderTagline();
+  renderZones();
+  renderCats();
+  renderCatalog();
+  renderMediaAdSlider();
+  pullCustomerCloud();
+  setInterval(pullCustomerCloud, 4000);
+</script>
+</body>
+</html>
