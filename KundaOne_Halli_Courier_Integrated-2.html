@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="kn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061326"><title>KundaOne | Halli Courier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#061326;--navy2:#102b4b;--orange:#f97316;--bg:#f4f7fa;--ink:#152238;--muted:#68778b;--line:#e3e9f0;--white:#fff;--green:#087443}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans","Noto Sans Kannada",sans-serif}
+header{background:linear-gradient(135deg,#030b16,#102b4b);color:white;padding:24px 18px 34px;border-radius:0 0 26px 26px}.wrap{max-width:720px;margin:auto}.brand{font-size:12px;font-weight:800;letter-spacing:2px;color:#c6d5e8}.hero{display:flex;gap:15px;align-items:center;margin-top:18px}.heroIcon{height:58px;width:58px;border-radius:18px;background:#ffffff18;display:grid;place-items:center;font-size:30px}.hero h1{font-size:25px;margin:0}.hero p{font-family:"Noto Sans Kannada";font-size:13px;color:#d0dced;margin:6px 0 0}
+main{max-width:720px;margin:-13px auto 35px;padding:0 14px}.card{background:white;border:1px solid var(--line);border-radius:19px;padding:19px;margin-bottom:14px;box-shadow:0 8px 25px #0c1c3310}h2{font-size:16px;margin:0 0 14px}.sub{font-size:12px;color:var(--muted);line-height:1.65;margin:0 0 14px}.field{margin-bottom:12px}label{display:block;font-family:"Noto Sans Kannada";font-size:12px;font-weight:700;color:#4e5c70;margin-bottom:7px}input,textarea,select{width:100%;padding:13px 12px;border:1px solid #dce3eb;border-radius:11px;background:#fcfdff;font:14px inherit;color:var(--ink);outline:none}textarea{min-height:76px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:#f97316;box-shadow:0 0 0 3px #f9731618}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{width:100%;border:0;border-radius:12px;padding:14px;background:var(--orange);color:#fff;font-weight:800;font-size:14px;cursor:pointer}.btn:disabled{opacity:.55}.btn.alt{background:#eef3f8;color:#152238;border:1px solid var(--line)}.muted{font-size:12px;color:var(--muted);line-height:1.6}.msg{padding:12px;border-radius:11px;background:#fff4e8;color:#81430d;font-size:12px;line-height:1.6;margin-top:12px;overflow-wrap:anywhere}.msg.ok{background:#eaf7ef;color:#17613a}.hidden{display:none!important}.pill{font-size:11px;padding:6px 10px;border-radius:30px;background:#eaf1fa;color:#284b75;font-weight:800}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.link{border:0;background:none;color:#b84c08;font-weight:800;cursor:pointer}.check{display:flex;gap:9px;align-items:flex-start;margin:13px 0}.check input{width:auto;margin-top:3px}.foot{text-align:center;color:#8994a3;font-size:11px;padding:10px 0 25px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.card{padding:16px}.hero h1{font-size:22px}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="brand">KUNDAONE • LOCAL SERVICES</div><div class="hero"><div class="heroIcon">📦</div><div><h1>Halli Courier</h1><p>ಹಳ್ಳಿಯಿಂದ ಹಳ್ಳಿಗೆ ನಿಮ್ಮ Parcel ಸೇವೆ</p></div></div></div></header>
+<main>
+<section class="card" id="loginCard"><h2>KundaOne Account Login</h2><p class="sub">ನಿಮ್ಮ ಈಗಿನ KundaOne User App ಖಾತೆಯ Email ಮತ್ತು Password ಬಳಸಿ. ಹೊಸ ಖಾತೆ ಸೃಷ್ಟಿಸಬೇಕಾಗಿಲ್ಲ.</p>
+<div class="field"><label>Email / ಮೊಬೈಲ್ / ಹೆಸರು</label><input id="identifier" autocomplete="username" placeholder="ನಿಮ್ಮ KundaOne login ID"></div>
+<div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="ನಿಮ್ಮ Password"></div>
+<button class="btn" id="loginBtn">Login to KundaOne</button><p class="muted" id="loginMsg" aria-live="polite"></p></section>
+
+<section class="card hidden" id="bookingCard">
+<div class="row"><h2>ಹೊಸ Courier Booking</h2><span class="pill" id="userLabel">KundaOne User</span></div>
+<p class="sub">Pickup ಮತ್ತು Drop ವಿವರಗಳನ್ನು ಸರಿಯಾಗಿ ನಮೂದಿಸಿ. Admin ನಿಮ್ಮ ಮಾರ್ಗವನ್ನು ಪರಿಶೀಲಿಸಿ Customer Delivery Charge ದೃಢೀಕರಿಸುತ್ತಾರೆ. Rider payout ಪ್ರತ್ಯೇಕವಾಗಿ ಲೆಕ್ಕವಾಗುತ್ತದೆ.</p>
+<form id="courierForm">
+<h2>Sender Details</h2><div class="grid">
+<div class="field"><label>ಕಳುಹಿಸುವವರ ಹೆಸರು *</label><input id="senderName" required maxlength="70"></div>
+<div class="field"><label>ಮೊಬೈಲ್ ನಂಬರ್ *</label><input id="senderPhone" required inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10"></div></div>
+<div class="field"><label>Pickup ವಿಳಾಸ / ಹಳ್ಳಿ *</label><textarea id="pickupAddress" required maxlength="350" placeholder="ಮನೆ/ಅಂಗಡಿ, ಹಳ್ಳಿ, PIN code"></textarea></div>
+<h2 style="margin-top:18px">Receiver Details</h2><div class="grid">
+<div class="field"><label>ಪಡೆಯುವವರ ಹೆಸರು *</label><input id="receiverName" required maxlength="70"></div>
+<div class="field"><label>ಮೊಬೈಲ್ ನಂಬರ್ *</label><input id="receiverPhone" required inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10"></div></div>
+<div class="field"><label>Drop ವಿಳಾಸ / ಹಳ್ಳಿ *</label><textarea id="dropAddress" required maxlength="350" placeholder="ಮನೆ/ಅಂಗಡಿ, ಹಳ್ಳಿ, PIN code"></textarea></div>
+<h2 style="margin-top:18px">Parcel Details</h2><div class="grid">
+<div class="field"><label>Parcel ಪ್ರಕಾರ *</label><select id="parcelType" required><option value="">ಆಯ್ಕೆಮಾಡಿ</option><option>Documents</option><option>Clothes</option><option>Household items</option><option>Shop parcel</option><option>Other</option></select></div>
+<div class="field"><label>ಅಂದಾಜು ತೂಕ</label><select id="parcelWeight"><option>Not specified</option><option>Under 1 kg</option><option>1–3 kg</option><option>3–5 kg</option><option>5–10 kg</option></select></div></div>
+<div class="field"><label>Parcel ವಿವರ / ಸೂಚನೆ</label><textarea id="parcelNotes" maxlength="350" placeholder="ಸಾಗಣೆಗೆ ಅಗತ್ಯವಾದ ಸಾಮಾನ್ಯ ಮಾಹಿತಿ"></textarea></div>
+<label class="check"><input id="declaration" type="checkbox" required><span class="muted">ನಾನು ನಮೂದಿಸಿದ ವಿವರಗಳು ಸರಿಯಾಗಿವೆ. ಕಾನೂನುಬದ್ಧವಾಗಿ ಸಾಗಿಸಬಹುದಾದ ವಸ್ತುವನ್ನಷ್ಟೇ ಕಳುಹಿಸುತ್ತಿದ್ದೇನೆ.</span></label>
+<button class="btn" id="bookBtn" type="submit">📦 Book Courier</button></form>
+<div class="msg hidden" id="bookingMsg" aria-live="polite"></div></section>
+
+<section class="card hidden" id="historyCard"><div class="row"><h2>ನನ್ನ Courier Bookings</h2><button class="link" id="refreshBtn">Refresh</button></div><div id="historyList" class="muted">Loading…</div></section>
+<button class="btn alt hidden" id="logoutBtn">Logout</button>
+<div class="foot">KundaOne • ನಮ್ಮ ಊರು, ನಮ್ಮ ಆ್ಯಪ್.</div></main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+/* EXACT Firebase project and RTDB base path used by the uploaded KundaOne User App */
+const FIREBASE_WEB_CONFIG={
+ apiKey:"AIzaSyD8Iaz4XcIOJ630yFtEEBHKcsBo5Rnknok",
+ authDomain:"kundaone-6c532.firebaseapp.com",
+ databaseURL:"https://kundaone-6c532-default-rtdb.firebaseio.com",
+ projectId:"kundaone-6c532",
+ storageBucket:"kundaone-6c532.firebasestorage.app",
+ messagingSenderId:"850683101658",
+ appId:"1:850683101658:web:584be406946ed8e59ec0e3",
+ measurementId:"G-MYM8CQ536S"
+};
+const RTDB_BASE="https://kundaone-6c532-default-rtdb.firebaseio.com/kundafresh_rtdb";
+const app=initializeApp(FIREBASE_WEB_CONFIG);
+const auth=getAuth(app);
+const $=id=>document.getElementById(id);
+let profile=null;
+
+async function dbGet(path){
+ const u=auth.currentUser, token=u?await u.getIdToken():null;
+ const url=`${RTDB_BASE}/${path}.json`+(token?`?auth=${encodeURIComponent(token)}`:"");
+ const r=await fetch(url); if(!r.ok) throw new Error("Database read failed ("+r.status+")");
+ const d=await r.json(); if(d&&d.error) throw new Error(d.error); return d;
+}
+async function dbPut(path,value){
+ const u=auth.currentUser,token=u?await u.getIdToken():null;
+ const url=`${RTDB_BASE}/${path}.json`+(token?`?auth=${encodeURIComponent(token)}`:"");
+ const r=await fetch(url,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(value)});
+ if(!r.ok) throw new Error("Database write failed ("+r.status+"): "+await r.text());
+ const d=await r.json();if(d&&d.error)throw new Error(d.error);return d;
+}
+function msg(id,text,ok=false){const e=$(id);e.textContent=text;e.classList.remove("hidden");e.classList.toggle("ok",ok);}
+function cleanPhone(v){return String(v||"").replace(/\D/g,"").slice(-10);}
+async function resolveProfile(identifier){
+ const raw=String(identifier||"").trim();
+ if(raw.includes("@")){
+   const all=await dbGet("users_profile");
+   if(all&&typeof all==="object") return Object.values(all).find(p=>String(p.email||"").toLowerCase()===raw.toLowerCase())||null;
+   return null;
+ }
+ const all=await dbGet("users_profile");
+ if(!all||typeof all!=="object")return null;
+ const entries=Object.entries(all);
+ const phone=cleanPhone(raw);
+ const match=entries.find(([key,p])=>key===phone||cleanPhone(p.phone)===phone);
+ if(match)return match[1];
+ return entries.map(x=>x[1]).find(p=>String(p.name||"").toLowerCase()===raw.toLowerCase())||null;
+}
+$("loginBtn").onclick=async()=>{
+ const btn=$("loginBtn");btn.disabled=true;$("loginMsg").textContent="";
+ try{
+   const ident=$("identifier").value.trim(),pass=$("password").value;
+   if(!ident||!pass)throw new Error("Login ID ಮತ್ತು Password ನಮೂದಿಸಿ.");
+   const p=await resolveProfile(ident);
+   const email=(p&&p.email)|| (ident.includes("@")?ident.toLowerCase():"");
+   if(!email)throw new Error("ಈ KundaOne accountಗೆ ಸಂಬಂಧಿಸಿದ Email ಸಿಗಲಿಲ್ಲ. Email ಮೂಲಕ Login ಮಾಡಿ.");
+   await signInWithEmailAndPassword(auth,email,pass);
+ }catch(e){$("loginMsg").textContent=e.code==="auth/invalid-credential"?"Email ಅಥವಾ Password ತಪ್ಪಾಗಿದೆ.":e.message;}
+ finally{btn.disabled=false;}
+};
+onAuthStateChanged(auth,async user=>{
+ $("loginCard").classList.toggle("hidden",!!user);
+ ["bookingCard","historyCard","logoutBtn"].forEach(id=>$(id).classList.toggle("hidden",!user));
+ if(user){
+   try{
+    const all=await dbGet("users_profile");
+    profile=all?Object.values(all).find(p=>String(p.email||"").toLowerCase()===String(user.email||"").toLowerCase())||null:null;
+    $("userLabel").textContent=profile?.name||user.email||"KundaOne User";
+    $("senderName").value=profile?.name||"";
+    $("senderPhone").value=profile?.phone||"";
+    $("pickupAddress").value=[profile?.addr,profile?.landmark].filter(Boolean).join(", ");
+    await loadHistory();
+   }catch(e){msg("bookingMsg","Profile/Database access ಸಮಸ್ಯೆ: "+e.message);}
+ }
+});
+$("logoutBtn").onclick=()=>signOut(auth);
+$("courierForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!auth.currentUser)return;
+ const btn=$("bookBtn");btn.disabled=true;btn.textContent="Booking ಉಳಿಸಲಾಗುತ್ತಿದೆ…";
+ try{
+  const senderPhone=cleanPhone($("senderPhone").value),receiverPhone=cleanPhone($("receiverPhone").value);
+  if(!/^[6-9]\d{9}$/.test(senderPhone)||!/^[6-9]\d{9}$/.test(receiverPhone))throw new Error("ಸರಿಯಾದ 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ನಂಬರ್ ನಮೂದಿಸಿ.");
+  const all=await dbGet("courier_orders")||{};
+  const id="KOC"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();
+  const order={
+   id,orderType:"HALLI_COURIER",serviceType:"LOCAL_VILLAGE_COURIER",
+   userId:auth.currentUser.uid,userEmail:auth.currentUser.email||"",
+   userPhone:profile?.phone||senderPhone,
+   sender:{name:$("senderName").value.trim(),phone:senderPhone},
+   receiver:{name:$("receiverName").value.trim(),phone:receiverPhone},
+   pickupAddress:$("pickupAddress").value.trim(),dropAddress:$("dropAddress").value.trim(),
+   parcelType:$("parcelType").value,parcelWeight:$("parcelWeight").value,
+   parcelNotes:$("parcelNotes").value.trim(),
+   status:"Pending",paymentStatus:"Pending",deliveryBoyId:"",assignedRider:null,
+   createdTs:Date.now(),createdAt:new Date().toISOString()
+  };
+  all[id]=order;await dbPut("courier_orders",all);
+  msg("bookingMsg","Booking request ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ. Booking ID: "+id,true);
+  $("courierForm").reset();$("senderName").value=profile?.name||"";$("senderPhone").value=profile?.phone||"";
+  await loadHistory();
+ }catch(err){msg("bookingMsg","Booking ಉಳಿಸಲಾಗಲಿಲ್ಲ: "+err.message+" — Firebase Rules ಪರಿಶೀಲಿಸಿ.");}
+ finally{btn.disabled=false;btn.textContent="📦 Book Courier";}
+});
+async function loadHistory(){
+ const list=$("historyList");list.textContent="Loading…";
+ try{
+  const all=await dbGet("courier_orders")||{};
+  const mine=Object.values(all).filter(o=>o&&o.userId===auth.currentUser?.uid).sort((a,b)=>(b.createdTs||0)-(a.createdTs||0));
+  if(!mine.length){list.textContent="ಇನ್ನೂ Courier Booking ಇಲ್ಲ.";return;}
+  list.innerHTML="";
+  mine.forEach(o=>{
+   const box=document.createElement("div");box.style.cssText="border:1px solid #e3e9f0;border-radius:12px;padding:12px;margin:9px 0";
+   const title=document.createElement("b");title.textContent=o.id;
+   const status=document.createElement("span");status.className="pill";status.style.marginLeft="8px";status.textContent=o.status||"Pending";
+   const detail=document.createElement("p");detail.className="muted";detail.textContent="Pickup: "+o.pickupAddress+" | Drop: "+o.dropAddress;
+   box.append(title,status,detail);list.appendChild(box);
+  });
+ }catch(e){list.textContent="Booking ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: "+e.message;}
+}
+$("refreshBtn").onclick=loadHistory;
+</script></body></html>
